@@ -3,6 +3,13 @@ import axios from 'axios';
 import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion';
 import { Menu, ArrowRight, ArrowUp, ExternalLink, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { MatrixRain } from '@/components/ui/matrix-rain';
+import {
+  HeroAnalystMascot,
+  CartoonDataAnalystDesk,
+  CartoonLabAndScorecard,
+  CartoonLevelUpCoder,
+  CartoonSignalMessenger,
+} from '@/components/ui/CartoonAnalystScenes';
 
 const ImageSlider = ({ images, interval = 3000 }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -148,6 +155,10 @@ export default function App() {
   const [bnspTab, setBnspTab] = useState('front');
   const [modalMedia, setModalMediaState] = useState(null);
   const [activeModalSlide, setActiveModalSlide] = useState(0);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState('home');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [contactStatus, setContactStatus] = useState({ type: 'idle', message: '' });
 
   const setModalMedia = useCallback((media) => {
     setActiveModalSlide(0);
@@ -162,12 +173,29 @@ export default function App() {
   });
 
   useEffect(() => {
+    const sections = ['home', 'portfolio', 'experience', 'achievements', 'contact'];
     const handleScroll = () => {
       setShowBackToTop(window.scrollY > 400);
+      const scrollPos = window.scrollY + 180;
+      for (let i = sections.length - 1; i >= 0; i -= 1) {
+        const el = document.getElementById(sections[i]);
+        if (el && el.offsetTop <= scrollPos) {
+          setActiveSection(sections[i]);
+          break;
+        }
+      }
     };
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  useEffect(() => {
+    document.body.style.overflow = modalMedia ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [modalMedia]);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -487,21 +515,91 @@ export default function App() {
       <div className="bg-blob bg-tertiary w-[500px] h-[500px] bottom-1/4 right-[-50px]"></div>
 
       {/* TopNavBar */}
-      <nav className="fixed top-0 w-full z-50 bg-zinc-950/40 backdrop-blur-xl border-b border-white/10 shadow-2xl transition-all cubic-bezier(0.4, 0, 0.2, 1)">
+      <nav className="fixed top-0 w-full z-50 bg-zinc-950/60 backdrop-blur-xl border-b border-white/10 shadow-2xl transition-all duration-300">
         <div className="flex justify-between items-center px-4 sm:px-6 md:px-8 py-4 sm:py-5 max-w-7xl mx-auto">
-          <div className="text-xl sm:text-2xl font-black tracking-tighter text-white font-display-xl uppercase">PORTFOLIO</div>
+          <a href="#home" onClick={() => setMobileMenuOpen(false)} className="text-xl sm:text-2xl font-black tracking-tighter text-white font-display-xl uppercase hover:text-tertiary transition-colors">PORTFOLIO</a>
           <ul className="hidden md:flex gap-8 items-center font-label-caps uppercase text-sm tracking-wide">
-            <li><a className="text-zinc-400 hover:text-white transition-colors duration-300 font-semibold hover:scale-105 hover:text-tertiary" href="#home">Home</a></li>
-            <li><a className="text-zinc-400 hover:text-white transition-colors duration-300 font-semibold hover:scale-105 hover:text-tertiary" href="#portfolio">Portfolio</a></li>
-            <li><a className="text-zinc-400 hover:text-white transition-colors duration-300 font-semibold hover:scale-105 hover:text-tertiary" href="#experience">Resume</a></li>
-            <li><a className="text-zinc-400 hover:text-white transition-colors duration-300 font-semibold hover:scale-105 hover:text-tertiary" href="#achievements">Skills</a></li>
-            <li><a className="text-zinc-400 hover:text-white transition-colors duration-300 font-semibold hover:scale-105 hover:text-tertiary" href="#contact">Contact</a></li>
+            {[
+              { id: 'home', label: 'Home', href: '#home' },
+              { id: 'portfolio', label: 'Portfolio', href: '#portfolio' },
+              { id: 'experience', label: 'Resume', href: '#experience' },
+              { id: 'achievements', label: 'Skills', href: '#achievements' },
+              { id: 'contact', label: 'Contact', href: '#contact' },
+            ].map((item) => {
+              const isActive = activeSection === item.id;
+              return (
+                <li key={item.id} className="relative py-1">
+                  <a
+                    className={`transition-colors duration-300 font-semibold ${isActive ? 'text-tertiary' : 'text-zinc-400 hover:text-white'}`}
+                    href={item.href}
+                  >
+                    {item.label}
+                  </a>
+                  {isActive && (
+                    <motion.span
+                      layoutId="navActiveUnderline"
+                      transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                      className="absolute left-0 right-0 -bottom-1 h-[2px] rounded-full bg-gradient-to-r from-secondary via-tertiary to-tertiary shadow-[0_0_8px_rgba(60,221,199,0.75)]"
+                    />
+                  )}
+                </li>
+              );
+            })}
           </ul>
-          <a className="hidden md:inline-block font-label-caps uppercase bg-secondary-container text-white px-6 py-2 rounded-full font-bold hover:scale-105 transition-transform duration-300" href="#contact">Let's Connect</a>
-          <button className="md:hidden text-on-surface p-1">
-            <Menu size={24} />
+          <a className="hidden md:inline-block font-label-caps uppercase bg-secondary-container text-white px-6 py-2 rounded-full font-bold hover:scale-105 hover:shadow-[0_0_20px_rgba(49,49,192,0.5)] transition-all duration-300" href="#contact">Let's Connect</a>
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileMenuOpen}
+            className="md:hidden text-on-surface p-1.5 rounded-lg border border-white/10 bg-surface-container/60 hover:border-tertiary/40 transition-colors cursor-pointer"
+          >
+            {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
         </div>
+
+        {/* Mobile Glass Dropdown Menu */}
+        <AnimatePresence>
+          {mobileMenuOpen && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              className="md:hidden overflow-hidden border-t border-white/10 bg-zinc-950/95 backdrop-blur-2xl"
+            >
+              <div className="px-4 py-4 flex flex-col gap-2">
+                {[
+                  { id: 'home', label: 'Home', href: '#home' },
+                  { id: 'portfolio', label: 'Portfolio', href: '#portfolio' },
+                  { id: 'experience', label: 'Resume', href: '#experience' },
+                  { id: 'achievements', label: 'Skills', href: '#achievements' },
+                  { id: 'contact', label: 'Contact', href: '#contact' },
+                ].map((item) => (
+                  <a
+                    key={item.id}
+                    href={item.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`px-4 py-2.5 rounded-xl font-label-caps uppercase text-xs tracking-widest transition-colors ${
+                      activeSection === item.id
+                        ? 'bg-tertiary/15 text-tertiary border border-tertiary/30 font-bold'
+                        : 'text-zinc-300 hover:bg-white/5'
+                    }`}
+                  >
+                    {item.label}
+                  </a>
+                ))}
+                <a
+                  href="#contact"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="mt-2 text-center font-label-caps uppercase text-xs bg-secondary-container text-white px-6 py-3 rounded-full font-bold shadow-[0_0_16px_rgba(49,49,192,0.45)]"
+                >
+                  Let's Connect
+                </a>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </nav>
 
       <main className="pt-[80px] sm:pt-[100px]">
@@ -534,13 +632,16 @@ export default function App() {
 
           <div className="max-w-7xl mx-auto w-full grid grid-cols-1 md:grid-cols-12 gap-8 relative z-10 items-center">
             <motion.div 
-              initial={{ opacity: 0, y: 50 }}
+              initial={{ opacity: 0, y: 32 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8 }}
+              transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
               className="col-span-1 md:col-span-8 md:pr-12 relative z-20"
             >
-              <div className="inline-block px-4 py-1 mb-6 rounded-full bg-surface-container-high border border-outline-variant shadow-sm">
-                <span className="font-label-caps text-[12px] sm:text-[14px] text-tertiary tracking-widest uppercase">{portfolioData.profile.title}</span>
+              <div className="flex flex-wrap items-center gap-3 mb-6">
+                <div className="inline-block px-4 py-1.5 rounded-full bg-surface-container-high border border-outline-variant shadow-sm">
+                  <span className="font-label-caps text-[12px] sm:text-[14px] text-tertiary tracking-widest uppercase">{portfolioData.profile.title}</span>
+                </div>
+                <HeroAnalystMascot />
               </div>
               <h1 className="font-display-xl text-[36px] sm:text-[54px] md:text-[80px] font-extrabold text-on-surface leading-[1.1] mb-6 sm:mb-8">
                 HI, I'M <br/>
@@ -551,9 +652,9 @@ export default function App() {
                 {portfolioData.profile.description}
               </p>
               <div className="flex flex-wrap gap-4 sm:gap-6 items-center">
-                <a className="bg-secondary-container text-white px-6 sm:px-8 py-3.5 sm:py-4 rounded-full font-label-caps text-[13px] sm:text-[14px] uppercase tracking-wider hover:scale-105 transition-transform duration-300 shadow-[0_0_20px_rgba(49,49,192,0.4)]" href="#portfolio">View Work</a>
-                <a className="glass-panel text-on-surface px-6 sm:px-8 py-3.5 sm:py-4 rounded-full font-label-caps text-[13px] sm:text-[14px] uppercase tracking-wider border-tertiary border hover:scale-105 transition-transform duration-300 flex items-center gap-2" href="#contact">
-                  Our Approach <ArrowRight size={18} />
+                <a className="bg-secondary-container text-white px-6 sm:px-8 py-3.5 sm:py-4 rounded-full font-label-caps text-[13px] sm:text-[14px] uppercase tracking-wider hover:scale-105 transition-all duration-300 shadow-[0_0_20px_rgba(49,49,192,0.4)] hover:shadow-[0_0_28px_rgba(60,221,199,0.35)]" href="#portfolio">View Work</a>
+                <a className="glass-panel text-on-surface px-6 sm:px-8 py-3.5 sm:py-4 rounded-full font-label-caps text-[13px] sm:text-[14px] uppercase tracking-wider border-tertiary border hover:scale-105 transition-all duration-300 flex items-center gap-2" href="#contact">
+                  Let&apos;s Collaborate <ArrowRight size={18} />
                 </a>
               </div>
             </motion.div>
@@ -615,35 +716,56 @@ export default function App() {
             />
           </div>
 
-          <header className="mb-12 relative z-10">
-              <h1 className="font-display-xl text-[34px] sm:text-[48px] md:text-[60px] text-primary mb-2 font-bold uppercase leading-tight">Selected Works</h1>
-              <p className="font-body-lg text-[15px] sm:text-[18px] text-on-surface-variant max-w-2xl">Exploring the intersection of physics and data science. A collection of experimental research and data models.</p>
+          <header className="mb-12 relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+              <div>
+                <h1 className="font-display-xl text-[34px] sm:text-[48px] md:text-[60px] text-primary mb-2 font-bold uppercase leading-tight">Selected Works</h1>
+                <p className="font-body-lg text-[15px] sm:text-[18px] text-on-surface-variant max-w-2xl">Exploring the intersection of physics and data science. A collection of experimental research and data models.</p>
+              </div>
+              <CartoonDataAnalystDesk />
           </header>
-          <div className="mb-12 flex flex-wrap gap-4 items-center">
-              {categories.map(category => (
-                  <button 
-                      key={category}
-                      onClick={() => setActiveFilter(category)}
-                      className={`glass-panel px-6 py-2 rounded-full font-label-caps text-[14px] transition-colors ${
-                          activeFilter === category
-                              ? 'text-tertiary border border-tertiary/30 bg-tertiary/10'
-                              : 'text-on-surface-variant border border-transparent hover:border-on-surface/20'
-                      }`}
-                  >
-                      {category}
-                  </button>
-              ))}
+          <div className="mb-12 flex flex-wrap gap-3 sm:gap-4 items-center relative z-10">
+              {categories.map(category => {
+                  const isActive = activeFilter === category;
+                  return (
+                    <button 
+                        key={category}
+                        type="button"
+                        onClick={() => setActiveFilter(category)}
+                        className={`relative glass-panel px-5 sm:px-6 py-2 rounded-full font-label-caps text-[13px] sm:text-[14px] transition-colors cursor-pointer overflow-hidden ${
+                            isActive
+                                ? 'text-tertiary border border-tertiary/40'
+                                : 'text-on-surface-variant border border-transparent hover:border-on-surface/20 hover:text-on-surface'
+                        }`}
+                    >
+                        {isActive && (
+                          <motion.span
+                            layoutId="activeFilterPill"
+                            transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+                            className="absolute inset-0 bg-tertiary/15 -z-10 rounded-full"
+                          />
+                        )}
+                        {category}
+                    </button>
+                  );
+              })}
           </div>
-          <div className="grid grid-cols-12 gap-6 md:gap-8 items-stretch">
+          <motion.div layout className="grid grid-cols-12 gap-6 md:gap-8 items-stretch relative z-10">
+              <AnimatePresence mode="popLayout">
               {filteredProjects.map((proj, idx) => {
                   const bento = getBentoLayout(idx, filteredProjects.length);
                   return (
                       <motion.article 
+                          layout
                           key={proj.title || idx} 
-                          initial={{ opacity: 0, y: 30 }}
-                          whileInView={{ opacity: 1, y: 0 }}
-                          viewport={{ once: true, margin: "-50px" }}
-                          transition={{ duration: 0.6, delay: idx * 0.08 }}
+                          initial={{ opacity: 0, y: 24, scale: 0.98 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          exit={{ opacity: 0, scale: 0.96 }}
+                          transition={{
+                            layout: { type: 'spring', stiffness: 260, damping: 28 },
+                            duration: 0.5,
+                            delay: Math.min(idx * 0.05, 0.25),
+                            ease: [0.22, 1, 0.36, 1],
+                          }}
                           onClick={() => setModalMedia({
                               ...proj,
                               type: 'project'
@@ -717,7 +839,8 @@ export default function App() {
                       </motion.article>
                   );
               })}
-          </div>
+              </AnimatePresence>
+          </motion.div>
         </section>
 
         {/* Kinetic Noir Section Divider 2 */}
@@ -733,9 +856,12 @@ export default function App() {
 
         {/* Experience Section */}
         <section id="experience" className="pt-16 pb-16 max-w-7xl mx-auto px-4 sm:px-6 md:px-8 relative">
-            <header className="mb-16 md:mb-24">
-                <h1 className="font-display-xl text-[32px] sm:text-[42px] md:text-[60px] font-bold text-on-surface mb-2 uppercase leading-tight">Experience &amp; Education.</h1>
-                <p className="font-body-lg text-[15px] md:text-[18px] text-on-surface-variant max-w-2xl">A history of building high-quality results in research, data analytics, and technological innovation.</p>
+            <header className="mb-16 md:mb-24 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+                <div>
+                  <h1 className="font-display-xl text-[32px] sm:text-[42px] md:text-[60px] font-bold text-on-surface mb-2 uppercase leading-tight">Experience &amp; Education.</h1>
+                  <p className="font-body-lg text-[15px] md:text-[18px] text-on-surface-variant max-w-2xl">A history of building high quality results in research, data analytics, and technological innovation.</p>
+                </div>
+                <CartoonLabAndScorecard />
             </header>
             
             {/* Education Block - Responsive Bento Grid for all devices */}
@@ -993,11 +1119,18 @@ export default function App() {
                                 title="Klik untuk memperbesar sertifikat"
                                 className="relative z-10 w-full h-full flex items-center justify-center cursor-zoom-in group/img"
                             >
-                                <img 
-                                    src={bnspTab === 'back' ? '/bnsp-certificate-page2.png' : bnspTab === 'all' ? '/bnsp-certificate-combined.png' : '/bnsp-certificate-page1.png'} 
-                                    alt="Sertifikat BNSP Web Developer - Mochamad Rois Nabhan" 
-                                    className={`max-h-full max-w-full ${bnspTab === 'all' ? 'object-cover w-full h-full' : 'object-contain'} rounded-lg shadow-2xl transition-transform duration-500 hover:scale-[1.03]`} 
-                                />
+                                <AnimatePresence mode="wait">
+                                  <motion.img 
+                                      key={bnspTab}
+                                      initial={{ opacity: 0, scale: 0.97 }}
+                                      animate={{ opacity: 1, scale: 1 }}
+                                      exit={{ opacity: 0, scale: 0.97 }}
+                                      transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                                      src={bnspTab === 'back' ? '/bnsp-certificate-page2.png' : bnspTab === 'all' ? '/bnsp-certificate-combined.png' : '/bnsp-certificate-page1.png'} 
+                                      alt="Sertifikat BNSP Web Developer - Mochamad Rois Nabhan" 
+                                      className={`max-h-full max-w-full ${bnspTab === 'all' ? 'object-cover w-full h-full' : 'object-contain'} rounded-lg shadow-2xl transition-transform duration-500 hover:scale-[1.03]`} 
+                                  />
+                                </AnimatePresence>
                                 <div className="absolute top-2 right-2 w-7 h-7 rounded-full bg-background/80 backdrop-blur-md flex items-center justify-center text-on-surface-variant opacity-0 group-hover/img:opacity-100 transition-opacity">
                                     <ExternalLink className="w-3.5 h-3.5 text-tertiary" />
                                 </div>
@@ -1267,13 +1400,16 @@ export default function App() {
               />
             </div>
 
-            <header className="mb-14 md:mb-20 relative z-10">
-                <h1 className="font-display-xl text-[32px] sm:text-[44px] md:text-[60px] font-bold text-on-surface mb-6 md:mb-8 max-w-4xl uppercase leading-tight">
-                    Self Development &amp; <span className="text-tertiary italic">Achievements</span>
-                </h1>
-                <p className="font-body-lg text-[15px] sm:text-[18px] text-on-surface-variant max-w-2xl leading-relaxed">
-                    A comprehensive track record of my professional growth, academic excellence, and technical certifications.
-                </p>
+            <header className="mb-14 md:mb-20 relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+                <div>
+                  <h1 className="font-display-xl text-[32px] sm:text-[44px] md:text-[60px] font-bold text-on-surface mb-6 md:mb-8 max-w-4xl uppercase leading-tight">
+                      Self Development &amp; <span className="text-tertiary italic">Achievements</span>
+                  </h1>
+                  <p className="font-body-lg text-[15px] sm:text-[18px] text-on-surface-variant max-w-2xl leading-relaxed">
+                      A comprehensive track record of my professional growth, academic excellence, and technical certifications.
+                  </p>
+                </div>
+                <CartoonLevelUpCoder />
             </header>
 
             {/* Desktop Layout (Symmetrical Grid) */}
@@ -1425,9 +1561,12 @@ export default function App() {
                 <div className="lg:col-span-5 flex flex-col gap-4">
                     <span className="font-label-caps text-[12px] sm:text-[14px] text-tertiary bg-surface-container-high px-4 py-2 rounded-full inline-block w-max mb-4 uppercase">Contact</span>
                     <h1 className="font-display-xl text-[36px] sm:text-[48px] md:text-[60px] font-bold text-on-surface mb-6 md:mb-8 leading-tight">Let's Work<br/>Together</h1>
-                    <p className="font-body-lg text-[15px] sm:text-[18px] text-on-surface-variant mb-8 sm:mb-12 max-w-md leading-relaxed">
-                        Looking to start a new project or just want to say hi? Send me a message and I'll get back to you as soon as possible.
+                    <p className="font-body-lg text-[15px] sm:text-[18px] text-on-surface-variant mb-4 sm:mb-6 max-w-md leading-relaxed">
+                        Looking to start a new project or just want to say hi? Send me a message and I&apos;ll get back to you as soon as possible.
                     </p>
+
+                    {/* Animated Cartoon Messenger Companion */}
+                    <CartoonSignalMessenger />
                     
                     {/* Location / Map Glass Card */}
                     <a href="https://maps.app.goo.gl/JboCVxf6oDzdKERb6" target="_blank" rel="noopener noreferrer" className="glass-card dynamic-neon-frame group cursor-pointer rounded-xl p-5 sm:p-6 relative overflow-hidden h-[180px] sm:h-[200px] flex flex-col justify-end block">
@@ -1456,18 +1595,24 @@ export default function App() {
                     <div className="glass-card dynamic-neon-frame rounded-[24px] p-5 sm:p-8 md:p-12">
                         <form className="flex flex-col gap-8" onSubmit={(e) => { 
                             e.preventDefault(); 
-                            const name = e.target.name.value;
-                            const email = e.target.email.value;
-                            const message = e.target.message.value;
+                            const form = e.target;
+                            const name = form.name.value;
+                            const email = form.email.value;
+                            const message = form.message.value;
+                            setIsSubmitting(true);
+                            setContactStatus({ type: 'idle', message: '' });
                             
                             axios.post('/api/contact', { name, email, message })
                                 .then(() => {
-                                    alert("Message sent successfully!");
-                                    e.target.reset();
+                                    setContactStatus({ type: 'success', message: 'Message sent successfully. Thank you for reaching out!' });
+                                    form.reset();
                                 })
                                 .catch(err => {
                                     console.error(err);
-                                    alert("Oops! Something went wrong. Please try again.");
+                                    setContactStatus({ type: 'error', message: 'Could not reach the server right now. Please try again or reach out via LinkedIn or WhatsApp below.' });
+                                })
+                                .finally(() => {
+                                    setIsSubmitting(false);
                                 });
                         }}>
                             <div className="relative">
@@ -1494,8 +1639,24 @@ export default function App() {
                                     Message
                                 </label>
                             </div>
-                            <button type="submit" className="mt-8 self-start bg-secondary-container text-on-surface font-label-caps text-[14px] font-bold px-8 py-4 rounded-full hover:scale-105 transition-transform duration-200 flex items-center gap-2 tracking-widest">
-                                SEND MESSAGE
+                            <AnimatePresence>
+                              {contactStatus.type !== 'idle' && (
+                                <motion.div
+                                  initial={{ opacity: 0, y: 8 }}
+                                  animate={{ opacity: 1, y: 0 }}
+                                  exit={{ opacity: 0, y: -8 }}
+                                  className={`px-4 py-3 rounded-xl border text-xs sm:text-sm font-body-md ${
+                                    contactStatus.type === 'success'
+                                      ? 'bg-tertiary/10 border-tertiary/35 text-tertiary'
+                                      : 'bg-error-container/30 border-error/40 text-error'
+                                  }`}
+                                >
+                                  {contactStatus.message}
+                                </motion.div>
+                              )}
+                            </AnimatePresence>
+                            <button type="submit" disabled={isSubmitting} className="mt-4 self-start bg-secondary-container text-on-surface font-label-caps text-[14px] font-bold px-8 py-4 rounded-full hover:scale-105 hover:shadow-[0_0_24px_rgba(60,221,199,0.3)] disabled:opacity-60 transition-all duration-200 flex items-center gap-2 tracking-widest cursor-pointer">
+                                {isSubmitting ? 'SENDING...' : 'SEND MESSAGE'}
                                 <ArrowRight size={18} />
                             </button>
                         </form>

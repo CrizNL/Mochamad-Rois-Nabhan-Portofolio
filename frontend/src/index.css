@@ -286,8 +286,97 @@
     z-index: 5;
     pointer-events: none;
   }
+
+  /* Animated Cartoon IT & Data Analyst Motion Helpers */
+  @keyframes cartoonFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-7px); }
+  }
+
+  @keyframes cartoonBlink {
+    0%, 44%, 48%, 100% { transform: scaleY(1); }
+    46% { transform: scaleY(0.12); }
+  }
+
+  @keyframes steamRise {
+    0% { transform: translateY(4px) scale(0.9); opacity: 0; }
+    35% { opacity: 0.75; }
+    100% { transform: translateY(-14px) scale(1.15); opacity: 0; }
+  }
+
+  @keyframes orbitSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes dashFlow {
+    to { stroke-dashoffset: -36; }
+  }
+
+  .animate-cartoon-float {
+    animation: cartoonFloat 4.6s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  .animate-cartoon-blink {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: cartoonBlink 4.8s ease-in-out infinite;
+  }
+
+  .animate-steam {
+    animation: steamRise 2.8s ease-out infinite;
+  }
+
+  .animate-orbit-slow {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: orbitSpin 14s linear infinite;
+  }
+
+  .animate-dash-flow {
+    animation: dashFlow 2.2s linear infinite;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px;
 }
 
 body {
   @apply bg-background text-on-background font-body-md overflow-x-hidden antialiased;
+}
+
+/* Custom Kinetic Noir Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0b0f10;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(60, 221, 199, 0.28);
+  border-radius: 9999px;
+  border: 2px solid #0b0f10;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(60, 221, 199, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-cartoon-float,
+  .animate-cartoon-blink,
+  .animate-steam,
+  .animate-orbit-slow,
+  .animate-dash-flow {
+    animation: none !important;
+  }
 }
