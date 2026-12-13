@@ -797,9 +797,9 @@ export default function App() {
         </AnimatePresence>
       </nav>
 
-      <main className="pt-[80px] sm:pt-[100px]">
+      <main className="pt-[88px] sm:pt-[98px]">
         {/* Hero Section */}
-        <section id="home" className="min-h-screen flex items-center relative px-4 sm:px-6 md:px-8 mt-8 sm:mt-16 mb-8 overflow-hidden">
+        <section id="home" className="min-h-[calc(100vh-98px)] flex items-center relative px-4 sm:px-6 md:px-8 pt-6 sm:pt-10 pb-14 sm:pb-16 overflow-x-clip">
           {/* Kinetic Noir Cyber Grid */}
           <div className="absolute inset-0 cyber-grid opacity-35 pointer-events-none z-0"></div>
 
@@ -839,15 +839,15 @@ export default function App() {
                 </div>
                 <HeroAnalystMascot />
               </div>
-              <h1 className="font-display-xl text-[36px] sm:text-[54px] md:text-[74px] font-extrabold text-on-surface leading-[1.08] mb-6 sm:mb-8">
+              <h1 className="font-display-xl text-[34px] sm:text-[50px] lg:text-[62px] xl:text-[72px] font-extrabold text-on-surface leading-[1.08] mb-5 sm:mb-6">
                 HI, I&apos;M <br/>
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-secondary to-tertiary italic font-black uppercase py-2 pr-4">{portfolioData.profile.name}</span><br/>
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-secondary to-tertiary italic font-black uppercase py-1 pr-4">{portfolioData.profile.name}</span><br/>
                 DATA <span className="font-light italic text-on-surface-variant">DRIVEN</span>.
               </h1>
-              <p className="font-body-lg text-[15px] sm:text-[18px] text-on-surface-variant max-w-xl mb-8 sm:mb-10 leading-relaxed">
+              <p className="font-body-lg text-[14px] sm:text-[16px] lg:text-[17px] text-on-surface-variant max-w-xl mb-7 sm:mb-8 leading-relaxed">
                 {portfolioData.profile.description}
               </p>
-              <div className="flex flex-wrap gap-4 sm:gap-6 items-center">
+              <div className="flex flex-wrap gap-3.5 sm:gap-5 items-center">
                 <a className="bg-secondary-container text-white px-6 sm:px-8 py-3.5 sm:py-4 rounded-full font-label-caps text-[13px] sm:text-[14px] uppercase tracking-wider hover:scale-105 transition-all duration-300 shadow-[0_0_20px_rgba(49,49,192,0.4)] hover:shadow-[0_0_28px_rgba(60,221,199,0.35)]" href="#portfolio">View Work</a>
                 <a className="glass-panel text-on-surface px-6 sm:px-8 py-3.5 sm:py-4 rounded-full font-label-caps text-[13px] sm:text-[14px] uppercase tracking-wider border-tertiary border hover:scale-105 transition-all duration-300 flex items-center gap-2" href="#contact">
                   Let&apos;s Collaborate <ArrowRight size={18} />
@@ -859,17 +859,17 @@ export default function App() {
               initial={{ opacity: 0, scale: 0.92, y: 16 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               transition={{ duration: 0.85, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
-              className="col-span-1 lg:col-span-5 relative mt-6 lg:mt-0 z-10 max-w-[410px] w-full mx-auto lg:ml-auto group"
+              className="col-span-1 lg:col-span-5 relative mt-4 lg:mt-0 z-10 w-full max-w-[300px] sm:max-w-[340px] lg:max-w-[365px] mx-auto lg:ml-auto group pt-2 sm:pt-4 pb-2 sm:pb-6"
             >
               {/* Ambient Backing Glow Aura */}
-              <div className="absolute -inset-4 rounded-[34px] bg-gradient-to-tr from-secondary/35 via-tertiary/25 to-primary/25 blur-2xl opacity-45 group-hover:opacity-75 transition-opacity duration-700 pointer-events-none -z-10"></div>
+              <div className="absolute -inset-3 rounded-[34px] bg-gradient-to-tr from-secondary/35 via-tertiary/25 to-primary/25 blur-2xl opacity-45 group-hover:opacity-75 transition-opacity duration-700 pointer-events-none -z-10"></div>
 
-              {/* Floating Top-Right Active Role Chip */}
+              {/* Floating Top-Right Active Role Chip (Desktop/Tablet) */}
               <motion.div
                 initial={{ opacity: 0, y: -12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.7, delay: 0.45 }}
-                className="hidden sm:flex items-center gap-2.5 absolute -top-5 -right-4 z-30 px-3.5 py-2 rounded-2xl bg-zinc-950/90 backdrop-blur-xl border border-tertiary/35 shadow-[0_12px_28px_rgba(0,0,0,0.55)]"
+                className="hidden sm:flex items-center gap-2.5 absolute -top-2 -right-3 lg:-right-4 z-30 px-3.5 py-2 rounded-2xl bg-zinc-950/90 backdrop-blur-xl border border-tertiary/35 shadow-[0_12px_28px_rgba(0,0,0,0.55)]"
               >
                 <span className="w-7 h-7 rounded-xl bg-tertiary/15 border border-tertiary/30 flex items-center justify-center text-tertiary">
                   <Briefcase className="w-3.5 h-3.5" />
@@ -884,7 +884,7 @@ export default function App() {
               </motion.div>
 
               {/* Spinning Conic Neon Rim Frame */}
-              <div className="relative p-[2px] rounded-[28px] overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.65)]">
+              <div className="relative p-[2px] rounded-[26px] sm:rounded-[28px] overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.65)]">
                 <div className="absolute -inset-[40%] portrait-halo-spin opacity-80 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
 
                 <div
@@ -899,13 +899,13 @@ export default function App() {
                       tags: ['Material Physics', 'Data Analyst', 'Machine Learning', 'BRI Danantara'],
                     })
                   }
-                  className="relative w-full aspect-[3/4] rounded-[26px] overflow-hidden bg-surface-container-highest flex items-center justify-center cursor-pointer"
+                  className="relative w-full aspect-[3/4] rounded-[24px] sm:rounded-[26px] overflow-hidden bg-[#4d0919] flex items-center justify-center cursor-pointer"
                 >
                   {/* Animated Holographic Scanline */}
                   <div className="animate-cyber-scan"></div>
 
                   {/* Top Studio Status Pills */}
-                  <div className="absolute top-3.5 left-3.5 right-3.5 z-30 flex items-center justify-between pointer-events-none">
+                  <div className="absolute top-3 left-3 right-3 z-30 flex items-center justify-between pointer-events-none">
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/15 font-mono text-[10px] text-tertiary font-semibold tracking-wider">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                       ID // 2026.RN
@@ -918,13 +918,13 @@ export default function App() {
                   <img
                     src="/nabhan-batik.png"
                     alt="Mochamad Rois Nabhan Portrait"
-                    className="w-full h-full object-cover object-top scale-[1.01] group-hover:scale-[1.05] transition-transform duration-700"
+                    className="w-full h-full object-contain object-center group-hover:scale-[1.03] transition-transform duration-700"
                   />
 
-                  {/* Subtle Bottom Vignette & Identity Strip */}
-                  <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/90 via-black/45 to-transparent pointer-events-none z-20" />
-                  <div className="absolute bottom-3.5 left-3.5 right-3.5 z-30 flex items-end justify-end sm:justify-end pointer-events-none">
-                    <div className="px-3 py-1.5 rounded-xl bg-black/65 backdrop-blur-md border border-white/15 text-right">
+                  {/* Subtle Bottom Vignette & Location Strip */}
+                  <div className="absolute inset-x-0 bottom-0 h-24 sm:h-28 bg-gradient-to-t from-black/85 via-black/35 to-transparent pointer-events-none z-20" />
+                  <div className="absolute bottom-3 left-3 right-3 z-30 flex items-end justify-end pointer-events-none">
+                    <div className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-black/65 backdrop-blur-md border border-white/15 text-right">
                       <div className="text-[11px] font-bold text-white leading-tight flex items-center justify-end gap-1.5">
                         <MapPin className="w-3 h-3 text-tertiary" />
                         South Jakarta
@@ -937,17 +937,40 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Upgraded Floating Bottom-Left Physics Degree Badge with Animated Cartoon Atom */}
+              {/* Mobile-Safe Credentials Row (Never clipped or overlapping portrait on iPhone/Android) */}
+              <div className="mt-3.5 grid grid-cols-2 gap-2.5 sm:hidden">
+                <div className="bg-zinc-950/90 backdrop-blur-xl px-3 py-2.5 rounded-2xl border border-tertiary/30 flex items-center gap-2.5 shadow-lg">
+                  <PhysicsAtomBadge className="w-9 h-9" />
+                  <div className="min-w-0">
+                    <div className="font-display-xl text-[20px] font-black leading-none text-tertiary">S.Si</div>
+                    <div className="font-label-caps text-[9px] text-on-surface-variant uppercase tracking-wider mt-0.5 truncate">Material Physics</div>
+                  </div>
+                </div>
+                <div className="bg-zinc-950/90 backdrop-blur-xl px-3 py-2.5 rounded-2xl border border-tertiary/30 flex items-center gap-2.5 shadow-lg">
+                  <span className="w-8 h-8 rounded-xl bg-tertiary/15 border border-tertiary/30 flex items-center justify-center text-tertiary shrink-0">
+                    <Briefcase className="w-4 h-4" />
+                  </span>
+                  <div className="min-w-0 leading-tight">
+                    <div className="font-mono text-[8px] uppercase tracking-wider text-emerald-400 flex items-center gap-1">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                      ACTIVE
+                    </div>
+                    <div className="text-[11px] font-bold text-white truncate mt-0.5">BRI • Danantara</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Upgraded Floating Bottom-Left Physics Degree Badge (Desktop/Tablet) */}
               <motion.div
                 initial={{ opacity: 0, x: -16 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.75, delay: 0.4 }}
-                className="absolute -bottom-5 -left-2 sm:-bottom-6 sm:-left-7 bg-zinc-950/90 backdrop-blur-2xl px-4 py-3 sm:px-5 sm:py-4 rounded-2xl border border-tertiary/30 shadow-[0_18px_40px_rgba(0,0,0,0.65)] z-30 flex items-center gap-3.5"
+                className="hidden sm:flex absolute bottom-0 -left-5 lg:-left-7 bg-zinc-950/90 backdrop-blur-2xl px-4 py-3.5 rounded-2xl border border-tertiary/30 shadow-[0_18px_40px_rgba(0,0,0,0.65)] z-30 items-center gap-3.5"
               >
-                <PhysicsAtomBadge className="w-11 h-11 sm:w-12 sm:h-12" />
+                <PhysicsAtomBadge className="w-11 h-11" />
                 <div>
-                  <div className="font-display-xl text-[26px] sm:text-[32px] font-black leading-none text-tertiary">S.Si</div>
-                  <div className="font-label-caps text-[10px] sm:text-[12px] text-on-surface-variant uppercase tracking-wider mt-1">Material Physics</div>
+                  <div className="font-display-xl text-[28px] font-black leading-none text-tertiary">S.Si</div>
+                  <div className="font-label-caps text-[11px] text-on-surface-variant uppercase tracking-wider mt-1">Material Physics</div>
                 </div>
               </motion.div>
             </motion.div>
@@ -1686,27 +1709,34 @@ export default function App() {
 
                             {/* Visual Evidence Cluster: Zoomable Framed Lanyard ID Card + Interactive Activity Gallery */}
                             <div className={`w-full lg:w-1/2 pl-12 sm:pl-14 mt-6 lg:mt-0 ${isEven ? 'lg:pl-0 lg:pr-14' : 'lg:pl-14 lg:pr-0'}`}>
-                                <div className={`w-full max-w-[620px] ${isEven ? 'lg:ml-auto' : 'lg:mr-auto'} grid grid-cols-12 gap-3.5 sm:gap-4 items-stretch`}>
+                                <div className={`w-full max-w-[620px] ${isEven ? 'lg:ml-auto' : 'lg:mr-auto'} flex flex-col sm:grid sm:grid-cols-12 gap-4 items-center`}>
                                     {idCardSrc && (
                                         <motion.button
                                             type="button"
                                             whileHover={{ y: -4, rotate: isEven ? -1.5 : 1.5 }}
                                             transition={{ type: 'spring', stiffness: 280, damping: 20 }}
                                             onClick={openIdCard}
-                                            className={`col-span-5 sm:col-span-4 aspect-[3/4] rounded-2xl overflow-hidden glass-panel bg-surface-container dynamic-neon-frame group/id shadow-2xl relative border border-white/15 cursor-pointer text-left ${isEven ? 'order-1' : 'order-2'}`}
+                                            className={`w-[210px] sm:w-full sm:col-span-4 aspect-[3/4] rounded-2xl overflow-hidden glass-panel bg-zinc-950/90 dynamic-neon-frame group/id shadow-2xl relative border border-white/15 cursor-pointer text-left shrink-0 ${isEven ? 'order-2 sm:order-1' : 'order-2'}`}
                                         >
+                                            {/* Subtle Blurred Backdrop for Non-Cropping Contain Framing */}
+                                            <img
+                                              src={idCardSrc}
+                                              alt=""
+                                              aria-hidden="true"
+                                              className="absolute inset-0 w-full h-full object-cover blur-xl opacity-30 scale-110 pointer-events-none"
+                                            />
                                             {/* Lanyard Slot Accent */}
                                             <div className="absolute top-2 left-1/2 -translate-x-1/2 w-8 h-1.5 rounded-full bg-black/70 border border-white/25 z-30 pointer-events-none" />
                                             <img
                                               src={idCardSrc}
                                               alt={meta.idCardLabel}
-                                              className="w-full h-full object-cover transition-transform duration-700 group-hover/id:scale-108"
+                                              className="relative z-10 w-full h-full object-contain p-1.5 transition-transform duration-700 group-hover/id:scale-105"
                                             />
-                                            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent opacity-80 group-hover/id:opacity-95 transition-opacity z-10 pointer-events-none" />
-                                            <span className="absolute top-2.5 right-2.5 z-20 w-6 h-6 rounded-full bg-black/60 backdrop-blur-md border border-white/15 flex items-center justify-center text-white/80 group-hover/id:text-tertiary group-hover/id:border-tertiary/50 transition-colors">
+                                            <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/90 via-black/45 to-transparent opacity-85 group-hover/id:opacity-100 transition-opacity z-20 pointer-events-none" />
+                                            <span className="absolute top-2.5 right-2.5 z-30 w-6 h-6 rounded-full bg-black/65 backdrop-blur-md border border-white/15 flex items-center justify-center text-white/80 group-hover/id:text-tertiary group-hover/id:border-tertiary/50 transition-colors">
                                                 <Maximize2 className="w-3 h-3" />
                                             </span>
-                                            <div className="absolute bottom-2 left-2 right-2 z-20">
+                                            <div className="absolute bottom-2 left-2 right-2 z-30">
                                                 <span className="block truncate font-mono text-[9px] sm:text-[10px] text-tertiary uppercase tracking-wider font-semibold">
                                                     {meta.idCardLabel}
                                                 </span>
@@ -1714,7 +1744,7 @@ export default function App() {
                                         </motion.button>
                                     )}
 
-                                    <div className={`${idCardSrc ? 'col-span-7 sm:col-span-8' : 'col-span-12'} aspect-[4/3] rounded-2xl overflow-hidden glass-panel bg-surface-container-low dynamic-neon-frame relative shadow-2xl border border-white/15 ${isEven ? 'order-2' : 'order-1'}`}>
+                                    <div className={`w-full ${idCardSrc ? 'sm:col-span-8' : 'sm:col-span-12'} aspect-[4/3] rounded-2xl overflow-hidden glass-panel bg-surface-container-low dynamic-neon-frame relative shadow-2xl border border-white/15 ${isEven ? 'order-1 sm:order-2' : 'order-1'}`}>
                                         {sliderImages.length > 0 ? (
                                             <ImageSlider
                                               images={sliderImages}

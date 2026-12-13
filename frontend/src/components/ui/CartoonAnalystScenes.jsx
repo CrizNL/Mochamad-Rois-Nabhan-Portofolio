@@ -149,32 +149,38 @@ export function CartoonDataAnalystDesk() {
             <circle cx="50" cy="84" r="2.2" fill="#ff6b6b" />
             <circle cx="58" cy="84" r="2.2" fill="#ffd93d" />
             <circle cx="66" cy="84" r="2.2" fill="#3cddc7" />
-            {/* Animated Chart Bars */}
+            {/* Animated Chart Bars (anchored to bottom baseline via scaleY) */}
             <motion.rect
-              x="52" y="114" width="12" height="26" rx="3" fill="#3cddc7" fillOpacity="0.85"
-              animate={{ height: [26, 36, 22, 26], y: [114, 104, 118, 114] }}
+              x="52" y="106" width="12" height="34" rx="3" fill="#3cddc7" fillOpacity="0.88"
+              style={{ transformBox: 'fill-box', transformOrigin: '50% 100%' }}
+              animate={{ scaleY: [0.65, 1, 0.55, 0.8] }}
               transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
             />
             <motion.rect
-              x="71" y="102" width="12" height="38" rx="3" fill="#c0c1ff" fillOpacity="0.9"
-              animate={{ height: [38, 28, 42, 38], y: [102, 112, 98, 102] }}
+              x="71" y="98" width="12" height="42" rx="3" fill="#c0c1ff" fillOpacity="0.92"
+              style={{ transformBox: 'fill-box', transformOrigin: '50% 100%' }}
+              animate={{ scaleY: [0.85, 0.58, 1, 0.85] }}
               transition={{ duration: 3.2, delay: 0.4, repeat: Infinity, ease: 'easeInOut' }}
             />
             <motion.rect
-              x="90" y="108" width="12" height="32" rx="3" fill="#3cddc7"
-              animate={{ height: [32, 44, 30, 32], y: [108, 96, 110, 108] }}
+              x="90" y="96" width="12" height="44" rx="3" fill="#3cddc7"
+              style={{ transformBox: 'fill-box', transformOrigin: '50% 100%' }}
+              animate={{ scaleY: [0.7, 1, 0.62, 0.7] }}
               transition={{ duration: 3.2, delay: 0.8, repeat: Infinity, ease: 'easeInOut' }}
             />
             <motion.rect
-              x="109" y="96" width="12" height="44" rx="3" fill="#62fae3"
-              animate={{ height: [44, 34, 48, 44], y: [96, 106, 92, 96] }}
+              x="109" y="92" width="12" height="48" rx="3" fill="#62fae3"
+              style={{ transformBox: 'fill-box', transformOrigin: '50% 100%' }}
+              animate={{ scaleY: [0.92, 0.68, 1, 0.92] }}
               transition={{ duration: 3.2, delay: 1.1, repeat: Infinity, ease: 'easeInOut' }}
             />
             <motion.rect
-              x="128" y="104" width="12" height="36" rx="3" fill="#c0c1ff"
-              animate={{ height: [36, 46, 32, 36], y: [104, 94, 108, 104] }}
+              x="128" y="94" width="12" height="46" rx="3" fill="#c0c1ff"
+              style={{ transformBox: 'fill-box', transformOrigin: '50% 100%' }}
+              animate={{ scaleY: [0.74, 1, 0.64, 0.74] }}
               transition={{ duration: 3.2, delay: 1.5, repeat: Infinity, ease: 'easeInOut' }}
             />
+            <line x1="48" y1="142" x2="144" y2="142" stroke="#3cddc7" strokeOpacity="0.35" strokeWidth="1.4" strokeLinecap="round" />
             {/* Trend sparkline */}
             <path d="M54 110 L76 98 L96 104 L115 90 L135 94" fill="none" stroke="#e0fbf8" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
             {/* Stand */}
@@ -641,9 +647,53 @@ export function CartoonCareerBadge({ variant = 'danantara', className = 'w-12 h-
       {variant === 'bank' && (
         <svg viewBox="0 0 64 64" fill="none" className="w-full h-full" aria-hidden="true">
           <rect x="5" y="5" width="54" height="54" rx="16" fill="#131633" stroke="#c0c1ff" strokeWidth="2.2" />
-          <motion.rect x="16" y="34" width="7" height="14" rx="2.5" fill="#818cf8" animate={{ height: [14, 19, 14], y: [34, 29, 34] }} transition={{ duration: 2.6, repeat: Infinity }} />
-          <motion.rect x="28.5" y="25" width="7" height="23" rx="2.5" fill="#3cddc7" animate={{ height: [23, 18, 23], y: [25, 30, 25] }} transition={{ duration: 2.6, delay: 0.3, repeat: Infinity }} />
-          <motion.rect x="41" y="18" width="7" height="30" rx="2.5" fill="#ffd93d" animate={{ height: [30, 24, 30], y: [18, 24, 18] }} transition={{ duration: 2.6, delay: 0.6, repeat: Infinity }} />
+          {/* Subtle Grid Baseline */}
+          <line x1="14" y1="47" x2="50" y2="47" stroke="#c0c1ff" strokeOpacity="0.45" strokeWidth="1.8" strokeLinecap="round" />
+          {/* Animated Rising Analytics Bars (anchored to baseline y=45 via scaleY) */}
+          <motion.rect
+            x="16"
+            y="27"
+            width="8"
+            height="18"
+            rx="2.5"
+            fill="#818cf8"
+            style={{ transformBox: 'fill-box', transformOrigin: '50% 100%' }}
+            animate={{ scaleY: [0.62, 1, 0.62] }}
+            transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+          />
+          <motion.rect
+            x="28"
+            y="21"
+            width="8"
+            height="24"
+            rx="2.5"
+            fill="#3cddc7"
+            style={{ transformBox: 'fill-box', transformOrigin: '50% 100%' }}
+            animate={{ scaleY: [0.85, 0.56, 1, 0.85] }}
+            transition={{ duration: 2.2, delay: 0.3, repeat: Infinity, ease: 'easeInOut' }}
+          />
+          <motion.rect
+            x="40"
+            y="16"
+            width="8"
+            height="29"
+            rx="2.5"
+            fill="#ffd93d"
+            style={{ transformBox: 'fill-box', transformOrigin: '50% 100%' }}
+            animate={{ scaleY: [0.7, 1, 0.65, 0.7] }}
+            transition={{ duration: 2.2, delay: 0.6, repeat: Infinity, ease: 'easeInOut' }}
+          />
+          {/* Trend Line Spark */}
+          <path d="M18 24 L31 18 L44 13" stroke="#e0fbf8" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          <motion.circle
+            cx="44"
+            cy="13"
+            r="2.6"
+            fill="#3cddc7"
+            animate={{ scale: [1, 1.35, 1] }}
+            transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+            style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+          />
         </svg>
       )}
       {variant === 'ceramic' && (
