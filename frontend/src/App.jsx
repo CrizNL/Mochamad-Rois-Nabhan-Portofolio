@@ -1,7 +1,20 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion';
-import { Menu, ArrowRight, ArrowUp, ExternalLink, X, ChevronLeft, ChevronRight } from 'lucide-react';
+import {
+  Menu,
+  ArrowRight,
+  ArrowUp,
+  ExternalLink,
+  X,
+  ChevronLeft,
+  ChevronRight,
+  Sparkles,
+  Maximize2,
+  MapPin,
+  Briefcase,
+  CheckCircle2,
+} from 'lucide-react';
 import { MatrixRain } from '@/components/ui/matrix-rain';
 import {
   HeroAnalystMascot,
@@ -9,32 +22,116 @@ import {
   CartoonLabAndScorecard,
   CartoonLevelUpCoder,
   CartoonSignalMessenger,
+  NavCartoonAvatar,
+  PhysicsAtomBadge,
+  CartoonCareerBadge,
 } from '@/components/ui/CartoonAnalystScenes';
 
-const ImageSlider = ({ images, interval = 3000 }) => {
+const ImageSlider = ({ images, interval = 3000, interactive = false, onZoom, label = 'Activity' }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
 
   useEffect(() => {
+    if (!images || images.length <= 1 || isPaused) return undefined;
     const timer = setInterval(() => {
       setCurrentIndex((prev) => (prev + 1) % images.length);
     }, interval);
     return () => clearInterval(timer);
-  }, [images.length, interval]);
+  }, [images, interval, isPaused]);
+
+  if (!images || images.length === 0) return null;
+
+  const safeIndex = currentIndex % images.length;
+
+  const handlePrev = (e) => {
+    e.stopPropagation();
+    setCurrentIndex((prev) => (prev - 1 + images.length) % images.length);
+  };
+
+  const handleNext = (e) => {
+    e.stopPropagation();
+    setCurrentIndex((prev) => (prev + 1) % images.length);
+  };
 
   return (
-    <div className="relative w-full h-full overflow-hidden">
-      <AnimatePresence>
+    <div
+      className={`relative w-full h-full overflow-hidden group/slider ${interactive && onZoom ? 'cursor-pointer' : ''}`}
+      onMouseEnter={() => interactive && setIsPaused(true)}
+      onMouseLeave={() => interactive && setIsPaused(false)}
+      onClick={() => interactive && onZoom && onZoom(safeIndex)}
+    >
+      <AnimatePresence mode="wait">
         <motion.img
-          key={currentIndex}
-          src={images[currentIndex]}
-          initial={{ opacity: 0, scale: 1.05 }}
+          key={safeIndex}
+          src={images[safeIndex]}
+          initial={{ opacity: 0, scale: 1.04 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 1, ease: "easeInOut" }}
+          transition={{ duration: 0.7, ease: 'easeInOut' }}
           className="absolute inset-0 w-full h-full object-cover"
-          alt="Activity"
+          alt={`${label} ${safeIndex + 1}`}
         />
       </AnimatePresence>
+
+      {interactive && (
+        <>
+          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/25 opacity-60 group-hover/slider:opacity-90 transition-opacity duration-300 pointer-events-none z-10" />
+
+          {/* Top Bar: Counter & Expand Hint */}
+          <div className="absolute top-2.5 left-2.5 right-2.5 z-20 flex items-center justify-between pointer-events-none">
+            <span className="px-2.5 py-0.5 rounded-full bg-black/65 backdrop-blur-md border border-white/15 font-mono text-[10px] text-tertiary font-semibold tracking-wider">
+              {safeIndex + 1} / {images.length}
+            </span>
+            {onZoom && (
+              <span className="w-7 h-7 rounded-full bg-black/65 backdrop-blur-md border border-white/15 flex items-center justify-center text-white/80 group-hover/slider:text-tertiary group-hover/slider:border-tertiary/50 group-hover/slider:scale-110 transition-all">
+                <Maximize2 className="w-3.5 h-3.5" />
+              </span>
+            )}
+          </div>
+
+          {/* Prev / Next Controls */}
+          {images.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={handlePrev}
+                aria-label="Previous activity photo"
+                className="absolute left-2 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-black/65 backdrop-blur-md border border-white/15 text-white hover:text-tertiary hover:border-tertiary/50 flex items-center justify-center opacity-0 group-hover/slider:opacity-100 transition-all cursor-pointer"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={handleNext}
+                aria-label="Next activity photo"
+                className="absolute right-2 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-black/65 backdrop-blur-md border border-white/15 text-white hover:text-tertiary hover:border-tertiary/50 flex items-center justify-center opacity-0 group-hover/slider:opacity-100 transition-all cursor-pointer"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+
+              {/* Bottom Dot Indicators */}
+              <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-md border border-white/10">
+                {images.map((_, dotIdx) => (
+                  <button
+                    key={dotIdx}
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setCurrentIndex(dotIdx);
+                    }}
+                    aria-label={`View slide ${dotIdx + 1}`}
+                    className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                      dotIdx === safeIndex
+                        ? 'w-4 bg-tertiary shadow-[0_0_8px_rgba(60,221,199,0.85)]'
+                        : 'w-1.5 bg-white/35 hover:bg-white/70'
+                    }`}
+                  />
+                ))}
+              </div>
+            </>
+          )}
+        </>
+      )}
     </div>
   );
 };
@@ -159,9 +256,10 @@ export default function App() {
   const [activeSection, setActiveSection] = useState('home');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [contactStatus, setContactStatus] = useState({ type: 'idle', message: '' });
+  const [isScrolled, setIsScrolled] = useState(false);
 
-  const setModalMedia = useCallback((media) => {
-    setActiveModalSlide(0);
+  const setModalMedia = useCallback((media, initialSlide = 0) => {
+    setActiveModalSlide(initialSlide);
     setModalMediaState(media);
   }, []);
 
@@ -175,6 +273,7 @@ export default function App() {
   useEffect(() => {
     const sections = ['home', 'portfolio', 'experience', 'achievements', 'contact'];
     const handleScroll = () => {
+      setIsScrolled(window.scrollY > 24);
       setShowBackToTop(window.scrollY > 400);
       const scrollPos = window.scrollY + 180;
       for (let i = sections.length - 1; i >= 0; i -= 1) {
@@ -420,6 +519,59 @@ export default function App() {
   const categories = portfolioData ? ['All Projects', ...new Set(portfolioData.projects.map(p => p.category))] : [];
   const filteredProjects = portfolioData ? portfolioData.projects.filter(proj => activeFilter === 'All Projects' || proj.category === activeFilter) : [];
 
+  const getCategoryCount = (category) => {
+    if (!portfolioData) return 0;
+    if (category === 'All Projects') return portfolioData.projects.length;
+    return portfolioData.projects.filter((proj) => proj.category === category).length;
+  };
+
+  const getExperienceMeta = (exp) => {
+    const company = exp.company || '';
+    if (company.includes('Danantara')) {
+      return {
+        variant: 'danantara',
+        location: 'Jakarta, Indonesia',
+        idCardLabel: 'BRI • Danantara ID',
+        tags: ['Credit Risk', 'Fraud Validation', 'Credit Limit', 'VCC & Co-Brand'],
+        isCurrent: true,
+      };
+    }
+    if (company.includes('(BRI)')) {
+      return {
+        variant: 'bank',
+        location: 'Jakarta, Indonesia',
+        idCardLabel: 'BRI Official ID',
+        tags: ['Scorecard App', 'KS & PSI', 'WoE / IV', 'A/B/C Scorecard'],
+        isCurrent: false,
+      };
+    }
+    if (company.includes('Keramik')) {
+      return {
+        variant: 'ceramic',
+        location: 'Bandung, Indonesia',
+        idCardLabel: 'THERVEK F Refractory',
+        tags: ['ASTM Standards', 'Thermal Analysis', 'PCE & PLC', 'QC Reporting'],
+        isCurrent: false,
+      };
+    }
+    if (company.includes('BRIN')) {
+      return {
+        variant: 'research',
+        location: 'Bandung, Indonesia',
+        idCardLabel: 'BRIN Official ID',
+        tags: ['Activated Carbon', 'SEM & XRD', 'Adsorption Kinetics', 'Material Physics'],
+        isCurrent: false,
+      };
+    }
+    return {
+      variant: 'mentor',
+      location: 'West Java, Indonesia',
+      idCardLabel: 'Kampus Mengajar Plaque',
+      tags: ['Physics & Math', 'Curriculum Design', 'Analytical Mentoring'],
+      isCurrent: false,
+    };
+  };
+
   const getBentoLayout = (idx, total) => {
     // Single item filter: Full spotlight card
     if (total === 1) {
@@ -494,7 +646,7 @@ export default function App() {
               <div className="absolute inset-0 rounded-full border-t-4 border-tertiary animate-spin opacity-80" style={{ animationDuration: '2s' }}></div>
               <div className="absolute inset-2 rounded-full border-b-4 border-secondary animate-spin opacity-80" style={{ animationDirection: 'reverse', animationDuration: '1.5s' }}></div>
               <div className="absolute inset-4 rounded-full border-l-4 border-primary animate-spin opacity-50" style={{ animationDuration: '3s' }}></div>
-              <span className="text-on-surface font-display-xl font-bold text-3xl tracking-tighter">RN</span>
+              <NavCartoonAvatar className="w-16 h-16 border-2 border-tertiary/70 shadow-[0_0_24px_rgba(60,221,199,0.45)]" />
             </div>
             <div className="font-label-caps text-tertiary tracking-[0.35em] sm:tracking-[0.4em] text-[12px] sm:text-[13px] animate-pulse uppercase">
               MOCHAMAD ROIS NABHAN
@@ -514,61 +666,102 @@ export default function App() {
       <div className="bg-blob bg-secondary w-[600px] h-[600px] top-[-100px] left-[-100px]"></div>
       <div className="bg-blob bg-tertiary w-[500px] h-[500px] bottom-1/4 right-[-50px]"></div>
 
-      {/* TopNavBar */}
-      <nav className="fixed top-0 w-full z-50 bg-zinc-950/60 backdrop-blur-xl border-b border-white/10 shadow-2xl transition-all duration-300">
-        <div className="flex justify-between items-center px-4 sm:px-6 md:px-8 py-4 sm:py-5 max-w-7xl mx-auto">
-          <a href="#home" onClick={() => setMobileMenuOpen(false)} className="text-xl sm:text-2xl font-black tracking-tighter text-white font-display-xl uppercase hover:text-tertiary transition-colors">PORTFOLIO</a>
-          <ul className="hidden md:flex gap-8 items-center font-label-caps uppercase text-sm tracking-wide">
-            {[
-              { id: 'home', label: 'Home', href: '#home' },
-              { id: 'portfolio', label: 'Portfolio', href: '#portfolio' },
-              { id: 'experience', label: 'Resume', href: '#experience' },
-              { id: 'achievements', label: 'Skills', href: '#achievements' },
-              { id: 'contact', label: 'Contact', href: '#contact' },
-            ].map((item) => {
-              const isActive = activeSection === item.id;
-              return (
-                <li key={item.id} className="relative py-1">
-                  <a
-                    className={`transition-colors duration-300 font-semibold ${isActive ? 'text-tertiary' : 'text-zinc-400 hover:text-white'}`}
-                    href={item.href}
-                  >
-                    {item.label}
-                  </a>
-                  {isActive && (
-                    <motion.span
-                      layoutId="navActiveUnderline"
-                      transition={{ type: 'spring', stiffness: 360, damping: 30 }}
-                      className="absolute left-0 right-0 -bottom-1 h-[2px] rounded-full bg-gradient-to-r from-secondary via-tertiary to-tertiary shadow-[0_0_8px_rgba(60,221,199,0.75)]"
-                    />
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-          <a className="hidden md:inline-block font-label-caps uppercase bg-secondary-container text-white px-6 py-2 rounded-full font-bold hover:scale-105 hover:shadow-[0_0_20px_rgba(49,49,192,0.5)] transition-all duration-300" href="#contact">Let's Connect</a>
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen((prev) => !prev)}
-            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={mobileMenuOpen}
-            className="md:hidden text-on-surface p-1.5 rounded-lg border border-white/10 bg-surface-container/60 hover:border-tertiary/40 transition-colors cursor-pointer"
-          >
-            {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
-          </button>
+      {/* TopNavBar - Floating Glass Pill Dock */}
+      <nav className={`fixed top-0 inset-x-0 z-50 px-3 sm:px-6 transition-all duration-300 ${isScrolled ? 'pt-2.5 sm:pt-3' : 'pt-3.5 sm:pt-4'}`}>
+        <div
+          className={`max-w-7xl mx-auto rounded-2xl md:rounded-full transition-all duration-300 backdrop-blur-2xl border ${
+            isScrolled
+              ? 'bg-zinc-950/85 border-tertiary/25 shadow-[0_14px_40px_rgba(0,0,0,0.6),0_0_24px_rgba(60,221,199,0.12)] px-4 sm:px-6 py-2.5'
+              : 'bg-zinc-950/60 border-white/10 shadow-[0_12px_32px_rgba(0,0,0,0.45)] px-4 sm:px-6 py-3'
+          }`}
+        >
+          <div className="flex justify-between items-center gap-4">
+            {/* Brand + Cartoon Avatar */}
+            <a
+              href="#home"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center gap-3 group shrink-0"
+            >
+              <NavCartoonAvatar className="w-9 h-9" />
+              <div className="flex flex-col">
+                <span className="text-base sm:text-lg font-black tracking-tight text-white font-display-xl uppercase leading-none group-hover:text-tertiary transition-colors">
+                  RN<span className="text-tertiary">.</span>PORTFOLIO
+                </span>
+                <span className="hidden sm:inline-flex items-center gap-1.5 text-[10px] font-mono text-zinc-400 mt-0.5 tracking-wider">
+                  <span className="relative flex h-1.5 w-1.5">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-400"></span>
+                  </span>
+                  DATA ANALYST • BRI DANANTARA
+                </span>
+              </div>
+            </a>
+
+            {/* Desktop Pill Navigation Dock */}
+            <ul className="hidden md:flex items-center gap-1 p-1 rounded-full bg-white/[0.04] border border-white/10 font-label-caps uppercase text-xs tracking-wider">
+              {[
+                { id: 'home', label: 'Home', href: '#home' },
+                { id: 'portfolio', label: 'Portfolio', href: '#portfolio' },
+                { id: 'experience', label: 'Resume', href: '#experience' },
+                { id: 'achievements', label: 'Skills', href: '#achievements' },
+                { id: 'contact', label: 'Contact', href: '#contact' },
+              ].map((item) => {
+                const isActive = activeSection === item.id;
+                return (
+                  <li key={item.id} className="relative">
+                    <a
+                      className={`relative z-10 block px-4 py-2 rounded-full transition-colors duration-300 font-semibold ${
+                        isActive ? 'text-tertiary' : 'text-zinc-400 hover:text-white'
+                      }`}
+                      href={item.href}
+                    >
+                      {item.label}
+                    </a>
+                    {isActive && (
+                      <motion.span
+                        layoutId="navActivePill"
+                        transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                        className="absolute inset-0 rounded-full bg-gradient-to-r from-secondary/25 via-tertiary/20 to-tertiary/25 border border-tertiary/40 shadow-[0_0_16px_rgba(60,221,199,0.22)]"
+                      />
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+
+            {/* Desktop CTA */}
+            <a
+              className="hidden md:inline-flex items-center gap-2 font-label-caps uppercase text-xs tracking-wider bg-gradient-to-r from-secondary-container to-indigo-600 text-white px-5 py-2.5 rounded-full font-bold border border-white/15 hover:scale-105 hover:border-tertiary/60 hover:shadow-[0_0_24px_rgba(60,221,199,0.35)] transition-all duration-300 shrink-0"
+              href="#contact"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-tertiary" />
+              Let&apos;s Connect
+            </a>
+
+            {/* Mobile Hamburger Toggle */}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileMenuOpen}
+              className="md:hidden text-on-surface p-2 rounded-xl border border-white/10 bg-white/[0.04] hover:border-tertiary/40 transition-colors cursor-pointer"
+            >
+              {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+          </div>
         </div>
 
         {/* Mobile Glass Dropdown Menu */}
         <AnimatePresence>
           {mobileMenuOpen && (
             <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-              className="md:hidden overflow-hidden border-t border-white/10 bg-zinc-950/95 backdrop-blur-2xl"
+              initial={{ opacity: 0, y: -8, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.98 }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              className="md:hidden mt-2 max-w-7xl mx-auto overflow-hidden rounded-2xl border border-white/12 bg-zinc-950/95 backdrop-blur-2xl shadow-2xl"
             >
-              <div className="px-4 py-4 flex flex-col gap-2">
+              <div className="px-4 py-4 flex flex-col gap-1.5">
                 {[
                   { id: 'home', label: 'Home', href: '#home' },
                   { id: 'portfolio', label: 'Portfolio', href: '#portfolio' },
@@ -580,21 +773,23 @@ export default function App() {
                     key={item.id}
                     href={item.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className={`px-4 py-2.5 rounded-xl font-label-caps uppercase text-xs tracking-widest transition-colors ${
+                    className={`px-4 py-2.5 rounded-xl font-label-caps uppercase text-xs tracking-widest transition-colors flex items-center justify-between ${
                       activeSection === item.id
-                        ? 'bg-tertiary/15 text-tertiary border border-tertiary/30 font-bold'
+                        ? 'bg-tertiary/15 text-tertiary border border-tertiary/35 font-bold'
                         : 'text-zinc-300 hover:bg-white/5'
                     }`}
                   >
-                    {item.label}
+                    <span>{item.label}</span>
+                    {activeSection === item.id && <span className="w-1.5 h-1.5 rounded-full bg-tertiary shadow-[0_0_8px_#3cddc7]" />}
                   </a>
                 ))}
                 <a
                   href="#contact"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="mt-2 text-center font-label-caps uppercase text-xs bg-secondary-container text-white px-6 py-3 rounded-full font-bold shadow-[0_0_16px_rgba(49,49,192,0.45)]"
+                  className="mt-2 flex items-center justify-center gap-2 font-label-caps uppercase text-xs bg-gradient-to-r from-secondary-container to-indigo-600 text-white px-6 py-3 rounded-full font-bold shadow-[0_0_16px_rgba(49,49,192,0.45)]"
                 >
-                  Let's Connect
+                  <Sparkles className="w-3.5 h-3.5 text-tertiary" />
+                  Let&apos;s Connect
                 </a>
               </div>
             </motion.div>
@@ -630,21 +825,22 @@ export default function App() {
           <span className="absolute top-6 right-6 font-mono text-tertiary/25 text-xs pointer-events-none select-none hidden md:block">+</span>
           <span className="absolute bottom-6 right-6 font-mono text-tertiary/25 text-xs pointer-events-none select-none hidden md:block">+</span>
 
-          <div className="max-w-7xl mx-auto w-full grid grid-cols-1 md:grid-cols-12 gap-8 relative z-10 items-center">
+          <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 relative z-10 items-center">
             <motion.div 
               initial={{ opacity: 0, y: 32 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-              className="col-span-1 md:col-span-8 md:pr-12 relative z-20"
+              className="col-span-1 lg:col-span-7 lg:pr-6 relative z-20"
             >
               <div className="flex flex-wrap items-center gap-3 mb-6">
-                <div className="inline-block px-4 py-1.5 rounded-full bg-surface-container-high border border-outline-variant shadow-sm">
-                  <span className="font-label-caps text-[12px] sm:text-[14px] text-tertiary tracking-widest uppercase">{portfolioData.profile.title}</span>
+                <div className="card-tag-pill inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-surface-container-high border border-tertiary/30 shadow-sm">
+                  <span className="w-2 h-2 rounded-full bg-tertiary shadow-[0_0_8px_#3cddc7]"></span>
+                  <span className="font-label-caps text-[12px] sm:text-[13px] text-tertiary tracking-widest uppercase font-semibold">{portfolioData.profile.title}</span>
                 </div>
                 <HeroAnalystMascot />
               </div>
-              <h1 className="font-display-xl text-[36px] sm:text-[54px] md:text-[80px] font-extrabold text-on-surface leading-[1.1] mb-6 sm:mb-8">
-                HI, I'M <br/>
+              <h1 className="font-display-xl text-[36px] sm:text-[54px] md:text-[74px] font-extrabold text-on-surface leading-[1.08] mb-6 sm:mb-8">
+                HI, I&apos;M <br/>
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-secondary to-tertiary italic font-black uppercase py-2 pr-4">{portfolioData.profile.name}</span><br/>
                 DATA <span className="font-light italic text-on-surface-variant">DRIVEN</span>.
               </h1>
@@ -660,29 +856,100 @@ export default function App() {
             </motion.div>
             
             <motion.div 
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.8, delay: 0.2 }}
-              className="col-span-1 md:col-span-4 relative mt-8 md:mt-0 z-10 md:-ml-12 group"
+              initial={{ opacity: 0, scale: 0.92, y: 16 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ duration: 0.85, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              className="col-span-1 lg:col-span-5 relative mt-6 lg:mt-0 z-10 max-w-[410px] w-full mx-auto lg:ml-auto group"
             >
               {/* Ambient Backing Glow Aura */}
-              <div className="absolute -inset-2 rounded-[28px] bg-gradient-to-r from-secondary/30 via-tertiary/25 to-primary/25 blur-xl opacity-40 group-hover:opacity-70 transition-opacity duration-700 pointer-events-none -z-10"></div>
+              <div className="absolute -inset-4 rounded-[34px] bg-gradient-to-tr from-secondary/35 via-tertiary/25 to-primary/25 blur-2xl opacity-45 group-hover:opacity-75 transition-opacity duration-700 pointer-events-none -z-10"></div>
 
-              <div className="relative w-full aspect-[3/4] rounded-[24px] overflow-hidden glass-panel bg-surface-container-highest flex items-center justify-center dynamic-neon-frame">
-                {/* Cyber HUD Corner Brackets */}
-                <span className="absolute top-2.5 left-3 font-mono text-[10px] text-tertiary/80 z-30 select-none pointer-events-none tracking-wider font-semibold">┌ ID: 2026.RN</span>
-                <span className="absolute top-2.5 right-3 font-mono text-[10px] text-tertiary/80 z-30 select-none pointer-events-none tracking-wider font-semibold">[SYS: LIVE] ┐</span>
-                <span className="absolute bottom-2.5 right-3 font-mono text-[10px] text-tertiary/80 z-30 select-none pointer-events-none tracking-wider font-semibold">COORD: 6.2°S ┘</span>
+              {/* Floating Top-Right Active Role Chip */}
+              <motion.div
+                initial={{ opacity: 0, y: -12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.7, delay: 0.45 }}
+                className="hidden sm:flex items-center gap-2.5 absolute -top-5 -right-4 z-30 px-3.5 py-2 rounded-2xl bg-zinc-950/90 backdrop-blur-xl border border-tertiary/35 shadow-[0_12px_28px_rgba(0,0,0,0.55)]"
+              >
+                <span className="w-7 h-7 rounded-xl bg-tertiary/15 border border-tertiary/30 flex items-center justify-center text-tertiary">
+                  <Briefcase className="w-3.5 h-3.5" />
+                </span>
+                <div className="leading-tight">
+                  <div className="font-mono text-[9px] uppercase tracking-widest text-emerald-400 flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    ACTIVE ROLE
+                  </div>
+                  <div className="text-[12px] font-bold text-white">BRI • Danantara</div>
+                </div>
+              </motion.div>
 
-                {/* Animated Holographic Scanline */}
-                <div className="animate-cyber-scan"></div>
+              {/* Spinning Conic Neon Rim Frame */}
+              <div className="relative p-[2px] rounded-[28px] overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.65)]">
+                <div className="absolute -inset-[40%] portrait-halo-spin opacity-80 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
 
-                <img src="/nabhan-batik.png" alt="Hero Portrait" className="w-full h-full object-cover opacity-90 hover:opacity-100 transition-opacity duration-300" />
+                <div
+                  onClick={() =>
+                    setModalMedia({
+                      title: `${portfolioData.profile.name}, S.Si`,
+                      category: 'Profile Portrait',
+                      year: '2026',
+                      badge: 'Data Analyst • BRI Danantara',
+                      desc: portfolioData.profile.description,
+                      image: '/nabhan-batik.png',
+                      tags: ['Material Physics', 'Data Analyst', 'Machine Learning', 'BRI Danantara'],
+                    })
+                  }
+                  className="relative w-full aspect-[3/4] rounded-[26px] overflow-hidden bg-surface-container-highest flex items-center justify-center cursor-pointer"
+                >
+                  {/* Animated Holographic Scanline */}
+                  <div className="animate-cyber-scan"></div>
+
+                  {/* Top Studio Status Pills */}
+                  <div className="absolute top-3.5 left-3.5 right-3.5 z-30 flex items-center justify-between pointer-events-none">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/15 font-mono text-[10px] text-tertiary font-semibold tracking-wider">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                      ID // 2026.RN
+                    </span>
+                    <span className="w-8 h-8 rounded-full bg-black/55 backdrop-blur-md border border-white/15 flex items-center justify-center text-white/80 group-hover:text-tertiary group-hover:border-tertiary/50 group-hover:scale-110 transition-all">
+                      <Maximize2 className="w-3.5 h-3.5" />
+                    </span>
+                  </div>
+
+                  <img
+                    src="/nabhan-batik.png"
+                    alt="Mochamad Rois Nabhan Portrait"
+                    className="w-full h-full object-cover object-top scale-[1.01] group-hover:scale-[1.05] transition-transform duration-700"
+                  />
+
+                  {/* Subtle Bottom Vignette & Identity Strip */}
+                  <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/90 via-black/45 to-transparent pointer-events-none z-20" />
+                  <div className="absolute bottom-3.5 left-3.5 right-3.5 z-30 flex items-end justify-end sm:justify-end pointer-events-none">
+                    <div className="px-3 py-1.5 rounded-xl bg-black/65 backdrop-blur-md border border-white/15 text-right">
+                      <div className="text-[11px] font-bold text-white leading-tight flex items-center justify-end gap-1.5">
+                        <MapPin className="w-3 h-3 text-tertiary" />
+                        South Jakarta
+                      </div>
+                      <div className="font-mono text-[9px] text-tertiary/85 tracking-wider uppercase">
+                        VERIFIED PROFILE
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
-              <div className="absolute -bottom-4 -left-2 sm:-bottom-8 sm:-left-8 glass-panel p-4 sm:p-6 rounded-[16px] backdrop-blur-xl border border-white/10 shadow-2xl z-30">
-                <div className="font-display-xl text-[30px] sm:text-[40px] font-black leading-none text-tertiary">S.Si</div>
-                <div className="font-label-caps text-[12px] sm:text-[14px] text-on-surface-variant uppercase mt-1">Material Physics</div>
-              </div>
+
+              {/* Upgraded Floating Bottom-Left Physics Degree Badge with Animated Cartoon Atom */}
+              <motion.div
+                initial={{ opacity: 0, x: -16 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.75, delay: 0.4 }}
+                className="absolute -bottom-5 -left-2 sm:-bottom-6 sm:-left-7 bg-zinc-950/90 backdrop-blur-2xl px-4 py-3 sm:px-5 sm:py-4 rounded-2xl border border-tertiary/30 shadow-[0_18px_40px_rgba(0,0,0,0.65)] z-30 flex items-center gap-3.5"
+              >
+                <PhysicsAtomBadge className="w-11 h-11 sm:w-12 sm:h-12" />
+                <div>
+                  <div className="font-display-xl text-[26px] sm:text-[32px] font-black leading-none text-tertiary">S.Si</div>
+                  <div className="font-label-caps text-[10px] sm:text-[12px] text-on-surface-variant uppercase tracking-wider mt-1">Material Physics</div>
+                </div>
+              </motion.div>
             </motion.div>
           </div>
         </section>
@@ -723,29 +990,39 @@ export default function App() {
               </div>
               <CartoonDataAnalystDesk />
           </header>
-          <div className="mb-12 flex flex-wrap gap-3 sm:gap-4 items-center relative z-10">
+          <div className="mb-12 flex flex-wrap gap-2.5 sm:gap-3.5 items-center relative z-10">
               {categories.map(category => {
                   const isActive = activeFilter === category;
+                  const count = getCategoryCount(category);
                   return (
-                    <button 
+                    <motion.button 
                         key={category}
                         type="button"
+                        whileHover={{ y: -2 }}
+                        whileTap={{ scale: 0.96 }}
                         onClick={() => setActiveFilter(category)}
-                        className={`relative glass-panel px-5 sm:px-6 py-2 rounded-full font-label-caps text-[13px] sm:text-[14px] transition-colors cursor-pointer overflow-hidden ${
+                        className={`card-tag-pill relative glass-panel px-4 sm:px-5 py-2 rounded-full font-label-caps text-[12px] sm:text-[13px] transition-colors cursor-pointer flex items-center gap-2 ${
                             isActive
-                                ? 'text-tertiary border border-tertiary/40'
-                                : 'text-on-surface-variant border border-transparent hover:border-on-surface/20 hover:text-on-surface'
+                                ? 'text-tertiary border border-tertiary/50 shadow-[0_0_20px_rgba(60,221,199,0.2)] font-bold'
+                                : 'text-on-surface-variant border border-white/10 hover:border-tertiary/35 hover:text-on-surface'
                         }`}
                     >
                         {isActive && (
                           <motion.span
                             layoutId="activeFilterPill"
                             transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-                            className="absolute inset-0 bg-tertiary/15 -z-10 rounded-full"
+                            className="absolute inset-0 bg-gradient-to-r from-tertiary/20 via-tertiary/10 to-secondary/20 -z-10 rounded-full"
                           />
                         )}
-                        {category}
-                    </button>
+                        <span>{category}</span>
+                        <span className={`font-mono text-[10px] px-1.5 py-0.5 rounded-full transition-colors ${
+                          isActive
+                            ? 'bg-tertiary/25 text-tertiary border border-tertiary/40'
+                            : 'bg-white/5 text-zinc-400 border border-white/10'
+                        }`}>
+                          {count}
+                        </span>
+                    </motion.button>
                   );
               })}
           </div>
@@ -799,15 +1076,15 @@ export default function App() {
                               {/* Floating Badges */}
                               <div className="absolute bottom-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2">
                                   <div className="flex items-center gap-1.5">
-                                      <span className="bg-background/85 backdrop-blur-md px-2.5 py-0.5 rounded-full font-label-caps text-[11px] text-tertiary uppercase tracking-wider border border-tertiary/30 font-semibold shadow-sm">
+                                      <span className="card-tag-pill bg-background/85 backdrop-blur-md px-2.5 py-0.5 rounded-full font-label-caps text-[11px] text-tertiary uppercase tracking-wider border border-tertiary/35 font-semibold shadow-sm">
                                           {proj.category}
                                       </span>
-                                      <span className="bg-background/85 backdrop-blur-md px-2.5 py-0.5 rounded-full font-label-caps text-[11px] text-on-surface-variant uppercase tracking-wider border border-white/10 shadow-sm">
+                                      <span className="card-tag-pill bg-background/85 backdrop-blur-md px-2.5 py-0.5 rounded-full font-label-caps text-[11px] text-on-surface-variant uppercase tracking-wider border border-white/15 shadow-sm">
                                           {proj.year}
                                       </span>
                                   </div>
                                   {proj.badge && (
-                                      <span className="bg-primary/25 backdrop-blur-md px-2.5 py-0.5 rounded-full font-label-caps text-[10px] text-primary border border-primary/30 font-bold uppercase tracking-wider shadow-sm">
+                                      <span className="card-tag-pill bg-primary/25 backdrop-blur-md px-2.5 py-0.5 rounded-full font-label-caps text-[10px] text-primary border border-primary/40 font-bold uppercase tracking-wider shadow-sm">
                                           {proj.badge}
                                       </span>
                                   )}
@@ -827,9 +1104,12 @@ export default function App() {
 
                               {/* Tech Stack Tags */}
                               {proj.tags && proj.tags.length > 0 && (
-                                  <div className="pt-3 border-t border-white/5 flex flex-wrap gap-1.5 mt-2">
+                                  <div className="pt-3 border-t border-white/10 flex flex-wrap gap-1.5 mt-2">
                                       {proj.tags.map((tag, tIdx) => (
-                                          <span key={tIdx} className="text-[11px] px-2 py-0.5 rounded-md bg-surface-container/60 border border-white/5 text-on-surface-variant font-mono">
+                                          <span
+                                            key={tIdx}
+                                            className="card-tag-pill text-[11px] px-2.5 py-0.5 rounded-full bg-surface-container/80 border border-white/10 text-on-surface-variant group-hover:border-tertiary/35 group-hover:text-on-surface hover:border-tertiary hover:bg-tertiary/15 hover:text-tertiary font-mono"
+                                          >
                                               #{tag}
                                           </span>
                                       ))}
@@ -877,8 +1157,8 @@ export default function App() {
                 {/* Header with Institution & Year Badge */}
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
                     <div>
-                        <div className="flex items-center gap-2 mb-2">
-                            <span className="text-tertiary text-sm">🎓</span>
+                        <div className="flex items-center gap-3 mb-2">
+                            <PhysicsAtomBadge className="w-10 h-10" />
                             <h2 className="font-display-xl text-[26px] sm:text-[32px] md:text-[40px] font-bold text-on-surface tracking-tight">EDUCATION</h2>
                         </div>
                         <h3 className="font-headline-md text-[18px] sm:text-[20px] md:text-[24px] text-primary leading-snug font-semibold">
@@ -888,7 +1168,7 @@ export default function App() {
                             </span>
                         </h3>
                     </div>
-                    <div className="bg-surface-container px-4 sm:px-6 py-1.5 sm:py-2 rounded-full font-label-caps text-tertiary tracking-widest text-[12px] sm:text-[14px] shrink-0 border border-tertiary/20 font-bold shadow-sm">
+                    <div className="card-tag-pill bg-surface-container px-4 sm:px-6 py-1.5 sm:py-2 rounded-full font-label-caps text-tertiary tracking-widest text-[12px] sm:text-[14px] shrink-0 border border-tertiary/30 font-bold shadow-sm">
                         {portfolioData.education.year}
                     </div>
                 </div>
@@ -906,11 +1186,11 @@ export default function App() {
                             
                             {/* Key Stats Pills */}
                             <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
-                                <div className="px-3.5 py-1.5 rounded-xl bg-surface-container border border-white/10 flex items-center gap-2 shadow-sm">
+                                <div className="card-tag-pill px-3.5 py-1.5 rounded-xl bg-surface-container border border-white/10 hover:border-tertiary/40 flex items-center gap-2 shadow-sm">
                                     <span className="text-on-surface-variant text-xs uppercase tracking-wider font-semibold">Cumulative GPA:</span>
                                     <span className="text-tertiary font-bold text-sm sm:text-base">{portfolioData.education.gpa}</span>
                                 </div>
-                                <div className="px-3.5 py-1.5 rounded-xl bg-surface-container border border-white/10 flex items-center gap-2 shadow-sm">
+                                <div className="card-tag-pill px-3.5 py-1.5 rounded-xl bg-surface-container border border-white/10 hover:border-tertiary/40 flex items-center gap-2 shadow-sm">
                                     <span className="text-on-surface-variant text-xs uppercase tracking-wider font-semibold">PTESOL Score:</span>
                                     <span className="text-tertiary font-bold text-sm sm:text-base">{portfolioData.education.ptesol}</span>
                                 </div>
@@ -1229,141 +1509,227 @@ export default function App() {
                 </div>
             </motion.div>
 
-            <div className="relative grid grid-cols-1 md:grid-cols-12 gap-8 mb-12">
+            {/* Track Job History Sub-Header */}
+            <div className="mb-10 sm:mb-14 flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-6">
+                <div>
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-tertiary/10 border border-tertiary/30 text-tertiary font-mono text-[11px] uppercase tracking-widest mb-3">
+                        <Briefcase className="w-3.5 h-3.5" />
+                        <span>CAREER TIMELINE • {portfolioData.experience.length} MILESTONES</span>
+                    </div>
+                    <h2 className="font-display-xl text-[26px] sm:text-[34px] md:text-[42px] font-bold text-on-surface uppercase tracking-tight leading-none">
+                        Track Job <span className="text-tertiary italic">History</span>
+                    </h2>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 text-xs text-on-surface-variant font-mono">
+                    <span className="card-tag-pill px-3 py-1 rounded-full bg-surface-container border border-white/10 text-tertiary">
+                        2021 — PRESENT
+                    </span>
+                    <span className="px-3 py-1 rounded-full bg-white/[0.03] border border-white/10 text-zinc-400">
+                        Click ID Card or Gallery to Zoom
+                    </span>
+                </div>
+            </div>
+
+            <div className="relative mb-12">
                 {/* Timeline Center Line (Desktop) / Left Line (Mobile) */}
-                <div className="absolute left-[15px] md:left-1/2 top-0 bottom-0 w-[2px] timeline-line md:-translate-x-1/2 z-0">
+                <div className="absolute left-[18px] lg:left-1/2 top-2 bottom-2 w-[2px] timeline-line lg:-translate-x-1/2 z-0">
                     <div className="timeline-photon left-1/2"></div>
                 </div>
                 
                 {portfolioData.experience.map((exp, idx) => {
                     const isEven = idx % 2 === 0;
+                    const meta = getExperienceMeta(exp);
+                    const stepNum = String(idx + 1).padStart(2, '0');
+                    const sliderImages =
+                      exp.sliderImages && exp.sliderImages.length > 0
+                        ? exp.sliderImages
+                        : exp.company.includes('(BRI)')
+                          ? Array.from({ length: 5 }, (_, i) => `/crm_bri_activities/img_${i + 1}.jpg`)
+                          : exp.company.includes('Kampus')
+                            ? Array.from({ length: 5 }, (_, i) => `/kampus_mengajar_activities/img_${i + 1}.jpg`)
+                            : exp.company.includes('BRIN')
+                              ? Array.from({ length: 8 }, (_, i) => `/brin_activities/img_${i + 1}.jpg`)
+                              : exp.company.includes('Keramik')
+                                ? Array.from({ length: 10 }, (_, i) => `/bbk_activities/img_${i + 1}.jpg`)
+                                : [];
+
+                    const idCardSrc =
+                      exp.idCard ||
+                      (exp.company.includes('(BRI)')
+                        ? '/bri-id-card.jpg'
+                        : exp.company.includes('BRIN')
+                          ? '/brin-id-card.png'
+                          : exp.company.includes('Kampus')
+                            ? '/kampus_mengajar_plaque.jpg'
+                            : exp.company.includes('Keramik')
+                              ? '/thervek-sack.png'
+                              : null);
+
+                    const openGalleryAt = (slideIdx = 0) => {
+                      setModalMedia(
+                        {
+                          title: `${exp.role} — ${exp.company}`,
+                          category: 'Track Job History',
+                          year: exp.duration,
+                          badge: meta.isCurrent ? 'Active Role' : `Milestone ${stepNum}`,
+                          desc: exp.highlights.map((h) => `✦ ${h}`).join('\n'),
+                          sliderImages,
+                          tags: meta.tags,
+                        },
+                        slideIdx
+                      );
+                    };
+
+                    const openIdCard = () => {
+                      if (!idCardSrc) return;
+                      setModalMedia({
+                        title: `${meta.idCardLabel} — ${exp.company}`,
+                        category: exp.role,
+                        year: exp.duration,
+                        badge: meta.isCurrent ? 'Active Credential' : 'Career Credential',
+                        desc: exp.highlights[0],
+                        image: idCardSrc,
+                        tags: meta.tags,
+                      });
+                    };
+
                     return (
                         <motion.div 
                             key={idx} 
-                            initial={{ opacity: 0, y: 50 }}
+                            initial={{ opacity: 0, y: 40 }}
                             whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true, margin: "-100px" }}
-                            transition={{ duration: 0.8 }}
-                            className={`col-span-1 md:col-span-12 relative flex items-start md:items-center w-full mb-20 group ${isEven ? 'flex-col-reverse md:flex-row' : 'flex-col md:flex-row'}`}
+                            viewport={{ once: true, margin: "-80px" }}
+                            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+                            className={`relative flex flex-col ${isEven ? 'lg:flex-row-reverse' : 'lg:flex-row'} items-stretch lg:items-center w-full mb-16 sm:mb-20 last:mb-4 group`}
                         >
-                            {/* Dot */}
-                            <div className={`absolute left-[16px] md:left-1/2 top-[40px] md:top-auto rounded-full -translate-x-1/2 z-10 transition-transform group-hover:scale-150 duration-300 ${isEven ? 'w-4 h-4 bg-tertiary shadow-[0_0_15px_rgba(60,221,199,0.8)]' : 'w-3 h-3 border-2 border-tertiary bg-background'}`}></div>
-                            
-                            {/* Left Column (md:w-1/2) */}
-                            <div className={`w-full md:w-1/2 flex flex-col justify-center pl-12 md:pl-0 md:pr-16 ${isEven ? 'mt-8 md:mt-0' : ''}`}>
-                                {!isEven ? (
-                                    /* Odd Items Text Card (Left side) */
-                                    <div className="glass-card rounded-xl p-8 hover:bg-surface-container-highest transition-colors duration-300 w-full text-left">
-                                        <div className="flex flex-col md:flex-row items-start md:items-center justify-between w-full mb-4 gap-4">
-                                            <h3 className="font-headline-md text-[24px] font-bold text-on-surface">{exp.role}</h3>
-                                            <span className="font-label-caps text-[12px] bg-surface-container px-3 py-1 rounded text-tertiary shrink-0">{exp.duration}</span>
-                                        </div>
-                                        <p className="font-label-caps text-[14px] text-on-surface-variant mb-6 uppercase">{exp.company}</p>
-                                        <ul className="space-y-2 w-full flex flex-col items-start">
-                                            {exp.highlights.map((h, i) => (
-                                                <li key={i} className="flex items-start text-on-surface-variant font-body-md text-[16px] text-left">
-                                                    <span className="text-tertiary text-sm mr-2 mt-1">▶</span>
-                                                    <span>{h}</span>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </div>
-                                ) : (
-                                    /* Even Items Image (Left side) */
-                                    <div className="w-full max-w-[650px] ml-auto flex items-center gap-4 md:gap-6">
-                                        {(exp.idCard || exp.company.includes('(BRI)') || exp.company.includes('Kampus') || exp.company.includes('BRIN') || exp.company.includes('Keramik')) && (
-                                            <div className="w-2/5 aspect-[3/4] shrink-0 rounded-xl overflow-hidden glass-panel bg-surface-container flex items-center justify-center dynamic-neon-frame group/img shadow-2xl relative bg-white/5">
-                                                {exp.idCard ? (
-                                                    <img src={exp.idCard} alt="ID Card" className="w-full h-full object-cover rounded-xl transition-transform duration-700 group-hover/img:scale-105" />
-                                                ) : exp.company.includes('(BRI)') ? (
-                                                    <img src="/bri-id-card.jpg" alt="ID Card" className="w-full h-full object-cover rounded-xl" />
-                                                ) : exp.company.includes('BRIN') ? (
-                                                    <img src="/brin-id-card.png" alt="BRIN ID Card" className="w-full h-full object-cover rounded-xl" />
-                                                ) : exp.company.includes('Kampus') ? (
-                                                    <img src="/kampus_mengajar_plaque.jpg" alt="Kampus Mengajar Plaque" className="w-full h-full object-cover rounded-xl" />
-                                                ) : exp.company.includes('Keramik') ? (
-                                                    <img src="/thervek-sack.png" alt="Thervek Sack" className={`w-full h-full object-cover ${isEven ? 'rounded-xl' : 'transition-transform duration-700 group-hover/img:scale-105'}`} />
-                                                ) : null}
-                                            </div>
-                                        )}
-                                        <div className="w-full aspect-[4/3] rounded-xl overflow-hidden glass-panel bg-surface-container-low flex items-center justify-center dynamic-neon-frame relative group/img shadow-2xl p-0">
-                                            {exp.sliderImages && exp.sliderImages.length > 0 ? (
-                                                <ImageSlider images={exp.sliderImages} interval={2500} />
-                                            ) : exp.company.includes('(BRI)') ? (
-                                                <ImageSlider images={Array.from({length: 5}, (_, i) => `/crm_bri_activities/img_${i+1}.jpg`)} interval={2500} />
-                                            ) : exp.company.includes('Kampus') ? (
-                                                <ImageSlider images={Array.from({length: 5}, (_, i) => `/kampus_mengajar_activities/img_${i+1}.jpg`)} interval={2500} />
-                                            ) : exp.company.includes('BRIN') ? (
-                                                <ImageSlider images={Array.from({length: 8}, (_, i) => `/brin_activities/img_${i+1}.jpg`)} interval={3000} />
-                                            ) : exp.company.includes('Keramik') ? (
-                                                <ImageSlider images={Array.from({length: 10}, (_, i) => `/bbk_activities/img_${i+1}.jpg`)} interval={2500} />
-                                            ) : (
-                                                <div className="w-full h-full flex items-center justify-center">
-                                                    <span className="text-on-surface-variant font-label-caps tracking-widest text-[12px] text-center px-2">[ ACTIVITY IMAGE PLACEHOLDER ]</span>
-                                                </div>
-                                            )}
-                                        </div>
-                                    </div>
-                                )}
+                            {/* Numbered Milestone Node */}
+                            <div
+                              className={`absolute left-[18px] lg:left-1/2 top-7 lg:top-1/2 -translate-x-1/2 lg:-translate-y-1/2 z-20 w-9 h-9 rounded-full flex items-center justify-center font-mono text-[11px] font-bold transition-all duration-300 group-hover:scale-115 ${
+                                meta.isCurrent
+                                  ? 'bg-tertiary text-zinc-950 shadow-[0_0_24px_rgba(60,221,199,0.85)] ring-4 ring-tertiary/25'
+                                  : isEven
+                                    ? 'bg-zinc-950 text-tertiary border-2 border-tertiary shadow-[0_0_16px_rgba(60,221,199,0.45)]'
+                                    : 'bg-zinc-950 text-secondary border-2 border-secondary shadow-[0_0_16px_rgba(192,193,255,0.4)]'
+                              }`}
+                            >
+                              {stepNum}
                             </div>
 
-                            {/* Right Column (md:w-1/2) */}
-                            <div className={`w-full md:w-1/2 flex flex-col justify-center pl-12 md:pl-16 ${!isEven ? 'mt-8 md:mt-0' : ''}`}>
-                                {isEven ? (
-                                    /* Even Items Text Card (Right side) */
-                                    <div className="glass-card rounded-xl p-8 hover:bg-surface-container-highest transition-colors duration-300 w-full text-left">
-                                        <div className="flex flex-col md:flex-row items-start md:items-center justify-between w-full mb-4 gap-4">
-                                            <h3 className="font-headline-md text-[24px] font-bold text-on-surface">{exp.role}</h3>
-                                            <span className="font-label-caps text-[12px] bg-surface-container px-3 py-1 rounded text-tertiary shrink-0">{exp.duration}</span>
-                                        </div>
-                                        <p className="font-label-caps text-[14px] text-on-surface-variant mb-6 uppercase">{exp.company}</p>
-                                        <ul className="space-y-2 w-full flex flex-col items-start">
-                                            {exp.highlights.map((h, i) => (
-                                                <li key={i} className="flex items-start text-on-surface-variant font-body-md text-[16px] text-left">
-                                                    <span className="text-tertiary text-sm mr-2 mt-1">▶</span>
-                                                    <span>{h}</span>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </div>
-                                ) : (
-                                    /* Odd Items Image (Right side) */
-                                    <div className="w-full max-w-[650px] mr-auto flex items-center gap-4 md:gap-6">
-                                        <div className="w-full aspect-[4/3] rounded-xl overflow-hidden glass-panel bg-surface-container flex items-center justify-center dynamic-neon-frame relative group/img shadow-2xl p-0">
-                                            {exp.sliderImages && exp.sliderImages.length > 0 ? (
-                                                <ImageSlider images={exp.sliderImages} interval={2500} />
-                                            ) : exp.company.includes('(BRI)') ? (
-                                                <ImageSlider images={Array.from({length: 5}, (_, i) => `/crm_bri_activities/img_${i+1}.jpg`)} interval={2500} />
-                                            ) : exp.company.includes('Kampus') ? (
-                                                <ImageSlider images={Array.from({length: 5}, (_, i) => `/kampus_mengajar_activities/img_${i+1}.jpg`)} interval={2500} />
-                                            ) : exp.company.includes('BRIN') ? (
-                                                <ImageSlider images={Array.from({length: 8}, (_, i) => `/brin_activities/img_${i+1}.jpg`)} interval={3000} />
-                                            ) : exp.company.includes('Keramik') ? (
-                                                <ImageSlider images={Array.from({length: 10}, (_, i) => `/bbk_activities/img_${i+1}.jpg`)} interval={2500} />
-                                            ) : (
-                                                <div className="w-full h-full flex items-center justify-center">
-                                                    <span className="text-on-surface-variant font-label-caps tracking-widest text-[12px] text-center px-2">[ ACTIVITY IMAGE PLACEHOLDER ]</span>
+                            {/* Career Details Card (Always first on mobile, alternates left/right on desktop) */}
+                            <div className={`w-full lg:w-1/2 pl-12 sm:pl-14 ${isEven ? 'lg:pl-14 lg:pr-0' : 'lg:pl-0 lg:pr-14'}`}>
+                                <div className="glass-card dynamic-neon-frame hover-lift rounded-2xl p-5 sm:p-7 md:p-8 bg-surface-container-low/90 backdrop-blur-xl border border-white/10 relative overflow-hidden w-full text-left">
+                                    {/* Top Accent Gradient Bar */}
+                                    <div
+                                      className={`absolute top-0 left-0 right-0 h-[3px] ${
+                                        meta.isCurrent
+                                          ? 'bg-gradient-to-r from-emerald-400 via-tertiary to-secondary'
+                                          : isEven
+                                            ? 'bg-gradient-to-r from-tertiary/80 via-primary/60 to-transparent'
+                                            : 'bg-gradient-to-r from-secondary/80 via-tertiary/60 to-transparent'
+                                      }`}
+                                    />
+
+                                    {/* Header: Cartoon Role Badge + Title + Duration */}
+                                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-5">
+                                        <div className="flex items-start gap-3.5">
+                                            <CartoonCareerBadge variant={meta.variant} className="w-12 h-12 sm:w-14 sm:h-14 mt-0.5" />
+                                            <div>
+                                                <div className="flex flex-wrap items-center gap-2">
+                                                    <h3 className="font-headline-md text-[20px] sm:text-[23px] font-bold text-on-surface group-hover:text-tertiary transition-colors leading-tight">
+                                                        {exp.role}
+                                                    </h3>
+                                                    {meta.isCurrent && (
+                                                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 font-mono text-[10px] font-bold uppercase tracking-wider">
+                                                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                                                        Active
+                                                      </span>
+                                                    )}
                                                 </div>
-                                            )}
+                                                <p className="font-label-caps text-[12px] sm:text-[13px] text-primary font-semibold uppercase tracking-wide mt-1">
+                                                    {exp.company}
+                                                </p>
+                                                <div className="flex items-center gap-1.5 text-[12px] text-on-surface-variant mt-1">
+                                                    <MapPin className="w-3.5 h-3.5 text-tertiary/80 shrink-0" />
+                                                    <span>{meta.location}</span>
+                                                </div>
+                                            </div>
                                         </div>
-                                        {(exp.idCard || exp.company.includes('(BRI)') || exp.company.includes('Kampus') || exp.company.includes('BRIN') || exp.company.includes('Keramik')) && (
-                                            <div className="w-2/5 aspect-[3/4] shrink-0 rounded-xl overflow-hidden glass-panel bg-surface-container flex items-center justify-center dynamic-neon-frame group/img shadow-2xl relative bg-white/5">
-                                                <div className="absolute inset-0 bg-black/10 z-10 pointer-events-none"></div>
-                                                {exp.idCard ? (
-                                                    <img src={exp.idCard} alt="ID Card" className="w-full h-full object-cover rounded-xl transition-transform duration-700 group-hover/img:scale-105" />
-                                                ) : exp.company.includes('(BRI)') ? (
-                                                    <img src="/bri-id-card.jpg" alt="ID Card" className="w-full h-full object-cover transition-transform duration-700 group-hover/img:scale-105" />
-                                                ) : exp.company.includes('BRIN') ? (
-                                                    <img src="/brin-id-card.png" alt="BRIN ID Card" className="w-full h-full object-cover transition-transform duration-700 group-hover/img:scale-105" />
-                                                ) : exp.company.includes('Kampus') ? (
-                                                    <img src="/kampus_mengajar_plaque.jpg" alt="Kampus Mengajar Plaque" className="w-full h-full object-cover transition-transform duration-700 group-hover/img:scale-105" />
-                                                ) : exp.company.includes('Keramik') ? (
-                                                    <img src="/thervek-sack.png" alt="Thervek Sack" className="w-full h-full object-cover transition-transform duration-700 group-hover/img:scale-105" />
-                                                ) : null}
+
+                                        <span className="card-tag-pill font-mono text-[11px] sm:text-[12px] bg-surface-container/90 border border-tertiary/30 px-3 py-1 rounded-full text-tertiary shrink-0 self-start font-semibold">
+                                            {exp.duration}
+                                        </span>
+                                    </div>
+
+                                    {/* Animated Role Skill Card Tags */}
+                                    <div className="flex flex-wrap gap-1.5 mb-5 pb-4 border-b border-white/10">
+                                        {meta.tags.map((tag, tIdx) => (
+                                          <span
+                                            key={tIdx}
+                                            className="card-tag-pill text-[11px] px-2.5 py-0.5 rounded-full bg-white/[0.04] border border-white/10 text-zinc-300 hover:border-tertiary/50 hover:bg-tertiary/10 hover:text-tertiary font-mono"
+                                          >
+                                            #{tag}
+                                          </span>
+                                        ))}
+                                    </div>
+
+                                    {/* Highlights */}
+                                    <ul className="space-y-2.5 w-full flex flex-col items-start">
+                                        {exp.highlights.map((h, i) => (
+                                            <li key={i} className="flex items-start gap-2.5 text-on-surface-variant font-body-md text-[14px] sm:text-[15px] text-left leading-relaxed">
+                                                <CheckCircle2 className="w-4 h-4 text-tertiary shrink-0 mt-1" />
+                                                <span>{h}</span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            </div>
+
+                            {/* Visual Evidence Cluster: Zoomable Framed Lanyard ID Card + Interactive Activity Gallery */}
+                            <div className={`w-full lg:w-1/2 pl-12 sm:pl-14 mt-6 lg:mt-0 ${isEven ? 'lg:pl-0 lg:pr-14' : 'lg:pl-14 lg:pr-0'}`}>
+                                <div className={`w-full max-w-[620px] ${isEven ? 'lg:ml-auto' : 'lg:mr-auto'} grid grid-cols-12 gap-3.5 sm:gap-4 items-stretch`}>
+                                    {idCardSrc && (
+                                        <motion.button
+                                            type="button"
+                                            whileHover={{ y: -4, rotate: isEven ? -1.5 : 1.5 }}
+                                            transition={{ type: 'spring', stiffness: 280, damping: 20 }}
+                                            onClick={openIdCard}
+                                            className={`col-span-5 sm:col-span-4 aspect-[3/4] rounded-2xl overflow-hidden glass-panel bg-surface-container dynamic-neon-frame group/id shadow-2xl relative border border-white/15 cursor-pointer text-left ${isEven ? 'order-1' : 'order-2'}`}
+                                        >
+                                            {/* Lanyard Slot Accent */}
+                                            <div className="absolute top-2 left-1/2 -translate-x-1/2 w-8 h-1.5 rounded-full bg-black/70 border border-white/25 z-30 pointer-events-none" />
+                                            <img
+                                              src={idCardSrc}
+                                              alt={meta.idCardLabel}
+                                              className="w-full h-full object-cover transition-transform duration-700 group-hover/id:scale-108"
+                                            />
+                                            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent opacity-80 group-hover/id:opacity-95 transition-opacity z-10 pointer-events-none" />
+                                            <span className="absolute top-2.5 right-2.5 z-20 w-6 h-6 rounded-full bg-black/60 backdrop-blur-md border border-white/15 flex items-center justify-center text-white/80 group-hover/id:text-tertiary group-hover/id:border-tertiary/50 transition-colors">
+                                                <Maximize2 className="w-3 h-3" />
+                                            </span>
+                                            <div className="absolute bottom-2 left-2 right-2 z-20">
+                                                <span className="block truncate font-mono text-[9px] sm:text-[10px] text-tertiary uppercase tracking-wider font-semibold">
+                                                    {meta.idCardLabel}
+                                                </span>
+                                            </div>
+                                        </motion.button>
+                                    )}
+
+                                    <div className={`${idCardSrc ? 'col-span-7 sm:col-span-8' : 'col-span-12'} aspect-[4/3] rounded-2xl overflow-hidden glass-panel bg-surface-container-low dynamic-neon-frame relative shadow-2xl border border-white/15 ${isEven ? 'order-2' : 'order-1'}`}>
+                                        {sliderImages.length > 0 ? (
+                                            <ImageSlider
+                                              images={sliderImages}
+                                              interval={exp.company.includes('BRIN') ? 3200 : 2800}
+                                              interactive
+                                              onZoom={openGalleryAt}
+                                              label={exp.company}
+                                            />
+                                        ) : (
+                                            <div className="w-full h-full flex items-center justify-center">
+                                                <span className="text-on-surface-variant font-label-caps tracking-widest text-[12px] text-center px-2">[ ACTIVITY IMAGE PLACEHOLDER ]</span>
                                             </div>
                                         )}
                                     </div>
-                                )}
+                                </div>
                             </div>
                         </motion.div>
                     );
@@ -1442,7 +1808,7 @@ export default function App() {
                                 >
                                     <div className="flex flex-col xl:flex-row xl:items-start justify-between gap-4">
                                         <h3 className="font-headline-md text-[18px] sm:text-[20px] font-bold text-primary group-hover:text-tertiary transition-colors">{achievement.title}</h3>
-                                        <span className="font-label-caps text-[12px] bg-surface-container px-3 py-1 rounded text-tertiary shrink-0 mt-1">{achievement.date}</span>
+                                        <span className="card-tag-pill font-label-caps text-[12px] bg-surface-container border border-tertiary/25 px-3 py-1 rounded-full text-tertiary shrink-0 mt-1">{achievement.date}</span>
                                     </div>
                                     <div className="font-label-caps text-[13px] sm:text-[14px] text-on-surface uppercase">{achievement.role}</div>
                                     {achievement.desc && <p className="font-body-md text-[14px] sm:text-[16px] text-on-surface-variant leading-relaxed mt-auto">{achievement.desc}</p>}
@@ -1460,7 +1826,7 @@ export default function App() {
                                 >
                                     <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
                                         <h3 className="font-headline-md text-[18px] sm:text-[20px] font-bold text-primary group-hover:text-secondary transition-colors">{dev.title}</h3>
-                                        <span className="font-label-caps text-[12px] bg-surface-container px-3 py-1 rounded text-secondary shrink-0">{dev.date}</span>
+                                        <span className="card-tag-pill font-label-caps text-[12px] bg-surface-container border border-secondary/25 px-3 py-1 rounded-full text-secondary shrink-0">{dev.date}</span>
                                     </div>
                                 </motion.div>
                             ) : <div></div>}
@@ -1488,7 +1854,7 @@ export default function App() {
                         >
                             <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
                                 <h3 className="font-headline-md text-[18px] sm:text-[20px] font-bold text-primary group-hover:text-tertiary transition-colors leading-snug">{item.title}</h3>
-                                <span className="font-label-caps text-[12px] bg-surface-container px-3 py-1 rounded text-tertiary shrink-0 mt-1">{item.date}</span>
+                                <span className="card-tag-pill font-label-caps text-[12px] bg-surface-container border border-tertiary/25 px-3 py-1 rounded-full text-tertiary shrink-0 mt-1 self-start">{item.date}</span>
                             </div>
                             <div className="font-label-caps text-[13px] sm:text-[14px] text-on-surface uppercase">{item.role}</div>
                             {item.desc && <p className="font-body-md text-[14px] sm:text-[16px] text-on-surface-variant leading-relaxed">{item.desc}</p>}
@@ -1513,7 +1879,7 @@ export default function App() {
                         >
                             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                                 <h3 className="font-headline-md text-[18px] sm:text-[20px] font-bold text-primary group-hover:text-secondary transition-colors leading-snug">{item.title}</h3>
-                                <span className="font-label-caps text-[12px] bg-surface-container px-3 py-1 rounded text-secondary shrink-0">{item.date}</span>
+                                <span className="card-tag-pill font-label-caps text-[12px] bg-surface-container border border-secondary/25 px-3 py-1 rounded-full text-secondary shrink-0 self-start">{item.date}</span>
                             </div>
                         </motion.div>
                     ))}
@@ -1669,7 +2035,12 @@ export default function App() {
 
       <footer className="w-full py-14 md:py-20 px-4 sm:px-6 md:px-8 bg-zinc-950 border-t border-white/5 relative z-10 transition-all ease-in-out duration-300">
         <div className="flex flex-col md:flex-row justify-between items-center gap-12 max-w-7xl mx-auto">
-          <span className="text-zinc-50 font-black font-display-xl text-2xl tracking-tighter uppercase">RN PORTFOLIO</span>
+          <a href="#home" className="flex items-center gap-3 group">
+            <NavCartoonAvatar className="w-9 h-9" />
+            <span className="text-zinc-50 font-black font-display-xl text-2xl tracking-tighter uppercase group-hover:text-tertiary transition-colors">
+              RN PORTFOLIO
+            </span>
+          </a>
           <div className="flex flex-wrap items-center justify-center gap-6 md:gap-8">
             <a className="flex items-center gap-2 font-label-caps text-[12px] font-bold tracking-[0.2em] uppercase text-zinc-600 hover:text-[#0A66C2] transition-colors duration-300" href="https://www.linkedin.com/in/mchronn/" target="_blank" rel="noopener noreferrer">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>

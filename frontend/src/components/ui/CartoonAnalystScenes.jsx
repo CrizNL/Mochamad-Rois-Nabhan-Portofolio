@@ -543,3 +543,142 @@ export function CartoonSignalMessenger() {
     </motion.div>
   );
 }
+
+/**
+ * Compact Animated Cartoon Avatar for Navbar & Footer brand emblem
+ */
+export function NavCartoonAvatar({ className = 'w-9 h-9' }) {
+  return (
+    <motion.div
+      whileHover={{ scale: 1.12, rotate: -6 }}
+      transition={{ type: 'spring', stiffness: 320, damping: 16 }}
+      className={`rounded-full bg-[#0d1418] border border-tertiary/50 shadow-[0_0_14px_rgba(60,221,199,0.28)] overflow-hidden shrink-0 select-none ${className}`}
+    >
+      <svg viewBox="0 0 64 64" className="w-full h-full" aria-hidden="true">
+        <circle cx="32" cy="32" r="30" fill="#0d1418" />
+        <path d="M12 62 C14 46 22 43 32 43 C42 43 50 46 52 62 Z" fill="#3131c0" stroke="#3cddc7" strokeWidth="1.5" />
+        <rect x="28" y="38" width="8" height="7" rx="3" fill="#f3c9a8" />
+        <ellipse cx="32" cy="28" rx="13" ry="13.5" fill="#fbd7ba" stroke="#1b2342" strokeWidth="1.8" />
+        <path d="M18 25 C18 14 26 11 34 12 C42 13 46 17 46 25 C43 20 39 18 32 18 C25 18 21 20 18 25 Z" fill="#161b26" />
+        <path d="M18 26 C18 14 46 14 46 26" fill="none" stroke="#3cddc7" strokeWidth="2.4" strokeLinecap="round" />
+        <rect x="15.5" y="23" width="4.5" height="9" rx="2.2" fill="#c0c1ff" stroke="#101415" strokeWidth="1.2" />
+        <rect x="44" y="23" width="4.5" height="9" rx="2.2" fill="#c0c1ff" stroke="#101415" strokeWidth="1.2" />
+        <rect x="21.5" y="24.5" width="9" height="6.5" rx="2.2" fill="#0e1b22" fillOpacity="0.45" stroke="#3cddc7" strokeWidth="1.5" />
+        <rect x="33.5" y="24.5" width="9" height="6.5" rx="2.2" fill="#0e1b22" fillOpacity="0.45" stroke="#3cddc7" strokeWidth="1.5" />
+        <line x1="30.5" y1="27.5" x2="33.5" y2="27.5" stroke="#3cddc7" strokeWidth="1.5" />
+        <g className="animate-cartoon-blink">
+          <circle cx="26" cy="27.8" r="1.6" fill="#101415" />
+          <circle cx="38" cy="27.8" r="1.6" fill="#101415" />
+        </g>
+        <path d="M28 34.8 Q32 38 36 34.8" fill="none" stroke="#1b2342" strokeWidth="1.7" strokeLinecap="round" />
+      </svg>
+    </motion.div>
+  );
+}
+
+/**
+ * Animated Spinning Physics Atom Cartoon Badge for Hero Portrait & Education
+ */
+export function PhysicsAtomBadge({ className = 'w-11 h-11' }) {
+  return (
+    <motion.div
+      whileHover={{ scale: 1.15, rotate: 10 }}
+      transition={{ type: 'spring', stiffness: 280, damping: 16 }}
+      className={`shrink-0 select-none ${className}`}
+    >
+      <svg viewBox="0 0 64 64" fill="none" className="w-full h-full" aria-hidden="true">
+        <rect x="5" y="5" width="54" height="54" rx="16" fill="#081e1d" stroke="#3cddc7" strokeWidth="2" />
+        <g className="animate-orbit-slow" style={{ transformOrigin: '32px 32px' }}>
+          <ellipse cx="32" cy="32" rx="19" ry="8" stroke="#3cddc7" strokeWidth="2.2" transform="rotate(-35 32 32)" />
+          <ellipse cx="32" cy="32" rx="19" ry="8" stroke="#c0c1ff" strokeWidth="2.2" transform="rotate(35 32 32)" />
+          <circle cx="48" cy="24" r="3" fill="#ffd93d" />
+          <circle cx="16" cy="40" r="3" fill="#c0c1ff" />
+        </g>
+        <motion.circle
+          cx="32"
+          cy="32"
+          r="5.5"
+          fill="#3cddc7"
+          animate={{ scale: [1, 1.2, 1] }}
+          transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+          style={{ transformOrigin: '32px 32px' }}
+        />
+      </svg>
+    </motion.div>
+  );
+}
+
+/**
+ * Animated Career Milestone Cartoon Icons for Track Job History (5 distinct roles)
+ */
+export function CartoonCareerBadge({ variant = 'danantara', className = 'w-12 h-12' }) {
+  return (
+    <motion.div
+      whileHover={{ scale: 1.14, rotate: -6 }}
+      transition={{ type: 'spring', stiffness: 280, damping: 15 }}
+      className={`shrink-0 select-none ${className}`}
+    >
+      {variant === 'danantara' && (
+        <svg viewBox="0 0 64 64" fill="none" className="w-full h-full" aria-hidden="true">
+          <rect x="5" y="5" width="54" height="54" rx="16" fill="#0e1a2b" stroke="#3cddc7" strokeWidth="2.2" />
+          <rect x="15" y="20" width="34" height="24" rx="5" fill="#1d2f52" stroke="#c0c1ff" strokeWidth="2" />
+          <rect x="20" y="26" width="9" height="7" rx="2" fill="#ffd93d" />
+          <line x1="20" y1="38" x2="35" y2="38" stroke="#3cddc7" strokeWidth="2.2" strokeLinecap="round" />
+          <motion.circle
+            cx="45"
+            cy="18"
+            r="7"
+            fill="#10b981"
+            stroke="#0b0f10"
+            strokeWidth="2"
+            animate={{ scale: [1, 1.18, 1] }}
+            transition={{ duration: 2, repeat: Infinity }}
+            style={{ transformOrigin: '45px 18px' }}
+          />
+          <path d="M42 18L44.2 20.2L48.5 15.8" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      )}
+      {variant === 'bank' && (
+        <svg viewBox="0 0 64 64" fill="none" className="w-full h-full" aria-hidden="true">
+          <rect x="5" y="5" width="54" height="54" rx="16" fill="#131633" stroke="#c0c1ff" strokeWidth="2.2" />
+          <motion.rect x="16" y="34" width="7" height="14" rx="2.5" fill="#818cf8" animate={{ height: [14, 19, 14], y: [34, 29, 34] }} transition={{ duration: 2.6, repeat: Infinity }} />
+          <motion.rect x="28.5" y="25" width="7" height="23" rx="2.5" fill="#3cddc7" animate={{ height: [23, 18, 23], y: [25, 30, 25] }} transition={{ duration: 2.6, delay: 0.3, repeat: Infinity }} />
+          <motion.rect x="41" y="18" width="7" height="30" rx="2.5" fill="#ffd93d" animate={{ height: [30, 24, 30], y: [18, 24, 18] }} transition={{ duration: 2.6, delay: 0.6, repeat: Infinity }} />
+        </svg>
+      )}
+      {variant === 'ceramic' && (
+        <svg viewBox="0 0 64 64" fill="none" className="w-full h-full" aria-hidden="true">
+          <rect x="5" y="5" width="54" height="54" rx="16" fill="#21160d" stroke="#fbbf24" strokeWidth="2.2" />
+          <motion.path
+            d="M32 14C32 14 44 25 44 35C44 41.6 38.6 47 32 47C25.4 47 20 41.6 20 35C20 25 32 14 32 14Z"
+            fill="#f97316"
+            stroke="#fde047"
+            strokeWidth="2"
+            animate={{ scale: [1, 1.08, 1] }}
+            transition={{ duration: 2.2, repeat: Infinity }}
+            style={{ transformOrigin: '32px 35px' }}
+          />
+          <path d="M32 27C32 27 37 32 37 36.5C37 39.5 34.8 42 32 42C29.2 42 27 39.5 27 36.5C27 32 32 27 32 27Z" fill="#fef08a" />
+        </svg>
+      )}
+      {variant === 'research' && (
+        <svg viewBox="0 0 64 64" fill="none" className="w-full h-full" aria-hidden="true">
+          <rect x="5" y="5" width="54" height="54" rx="16" fill="#062120" stroke="#3cddc7" strokeWidth="2.2" />
+          <path d="M26 16H38M29 16V27L19 44C18 46 19.5 48 22 48H42C44.5 48 46 46 45 44L35 27V16" stroke="#e2e8f0" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M23 39H41L44 45C44.5 46.5 43.5 47 42 47H22C20.5 47 19.5 46.5 20 45L23 39Z" fill="#3cddc7" fillOpacity="0.85" />
+          <motion.circle cx="29" cy="35" r="2.2" fill="#c0c1ff" animate={{ y: [0, -6, 0] }} transition={{ duration: 2, repeat: Infinity }} />
+          <motion.circle cx="36" cy="32" r="1.8" fill="#ffd93d" animate={{ y: [0, -8, 0] }} transition={{ duration: 2.4, delay: 0.4, repeat: Infinity }} />
+        </svg>
+      )}
+      {variant === 'mentor' && (
+        <svg viewBox="0 0 64 64" fill="none" className="w-full h-full" aria-hidden="true">
+          <rect x="5" y="5" width="54" height="54" rx="16" fill="#1b142d" stroke="#c0c1ff" strokeWidth="2.2" />
+          <path d="M14 27L32 18L50 27L32 36L14 27Z" fill="#c0c1ff" stroke="#0b0f10" strokeWidth="2" strokeLinejoin="round" />
+          <path d="M21 31V41C21 44 26 46 32 46C38 46 43 44 43 41V31" stroke="#3cddc7" strokeWidth="2.4" strokeLinecap="round" />
+          <motion.circle cx="48" cy="39" r="3" fill="#ffd93d" animate={{ y: [0, 3, 0] }} transition={{ duration: 2, repeat: Infinity }} />
+          <line x1="48" y1="28" x2="48" y2="36" stroke="#ffd93d" strokeWidth="2.2" strokeLinecap="round" />
+        </svg>
+      )}
+    </motion.div>
+  );
+}

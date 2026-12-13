@@ -161,23 +161,20 @@
 
   .dynamic-neon-frame {
     position: relative;
-    border-radius: 16px;
-    border: 1px solid rgba(60, 221, 199, 0.1);
-    background-color: rgba(39, 42, 44, 0.15);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    animation: neonPulse 5s ease-in-out infinite;
-    transition: transform 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+    border-radius: 18px;
+    border: 1px solid rgba(60, 221, 199, 0.14);
+    background-color: rgba(25, 29, 32, 0.52);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    animation: neonPulse 6s ease-in-out infinite;
+    transition: border-color 0.35s ease, box-shadow 0.35s ease, background-color 0.35s ease;
     transform: translateZ(0);
     -webkit-transform: translateZ(0);
-    will-change: transform, box-shadow;
   }
 
   .dynamic-neon-frame:hover {
-    transform: translateY(-5px) translateZ(0);
-    border-color: rgba(60, 221, 199, 0.8);
-    box-shadow: 0 0 30px rgba(60, 221, 199, 0.4), inset 0 0 20px rgba(60, 221, 199, 0.2);
-    animation: none; /* Holds a solid glow on hover */
+    border-color: rgba(60, 221, 199, 0.72);
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.42), 0 0 28px rgba(60, 221, 199, 0.25), inset 0 0 18px rgba(60, 221, 199, 0.12);
   }
 
   
@@ -336,6 +333,50 @@
 
   .animate-dash-flow {
     animation: dashFlow 2.2s linear infinite;
+  }
+
+  /* Spinning Conic Halo Ring for Hero Portrait */
+  .portrait-halo-spin {
+    background: conic-gradient(
+      from 0deg,
+      rgba(60, 221, 199, 0.85),
+      rgba(192, 193, 255, 0.65),
+      rgba(49, 49, 192, 0.85),
+      rgba(60, 221, 199, 0.15),
+      rgba(60, 221, 199, 0.85)
+    );
+    animation: orbitSpin 11s linear infinite;
+  }
+
+  /* Animated Shimmer Card Tag Pills */
+  @keyframes tagShimmer {
+    0% { transform: translateX(-130%) skewX(-20deg); }
+    100% { transform: translateX(230%) skewX(-20deg); }
+  }
+
+  .card-tag-pill {
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, background-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .card-tag-pill::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 45%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.24), transparent);
+    transform: translateX(-140%) skewX(-20deg);
+    pointer-events: none;
+  }
+
+  .card-tag-pill:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(60, 221, 199, 0.2);
+  }
+
+  .card-tag-pill:hover::after {
+    animation: tagShimmer 0.72s ease forwards;
   }
 }
 
