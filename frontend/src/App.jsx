@@ -1709,55 +1709,66 @@ export default function App() {
 
                             {/* Visual Evidence Cluster: Zoomable Framed Lanyard ID Card + Interactive Activity Gallery */}
                             <div className={`w-full lg:w-1/2 pl-12 sm:pl-14 mt-6 lg:mt-0 ${isEven ? 'lg:pl-0 lg:pr-14' : 'lg:pl-14 lg:pr-0'}`}>
-                                <div className={`w-full max-w-[620px] ${isEven ? 'lg:ml-auto' : 'lg:mr-auto'} flex flex-col sm:grid sm:grid-cols-12 gap-4 items-center`}>
+                                <div className={`w-full max-w-[620px] ${isEven ? 'lg:ml-auto' : 'lg:mr-auto'} flex flex-col sm:grid sm:grid-cols-12 gap-5 items-center`}>
                                     {idCardSrc && (
-                                        <motion.button
-                                            type="button"
-                                            whileHover={{ y: -4, rotate: isEven ? -1.5 : 1.5 }}
-                                            transition={{ type: 'spring', stiffness: 280, damping: 20 }}
-                                            onClick={openIdCard}
-                                            className={`w-[210px] sm:w-full sm:col-span-4 aspect-[3/4] rounded-2xl overflow-hidden glass-panel bg-zinc-950/90 dynamic-neon-frame group/id shadow-2xl relative border border-white/15 cursor-pointer text-left shrink-0 ${isEven ? 'order-2 sm:order-1' : 'order-2'}`}
-                                        >
-                                            {/* Subtle Blurred Backdrop for Non-Cropping Contain Framing */}
-                                            <img
-                                              src={idCardSrc}
-                                              alt=""
-                                              aria-hidden="true"
-                                              className="absolute inset-0 w-full h-full object-cover blur-xl opacity-30 scale-110 pointer-events-none"
-                                            />
-                                            {/* Lanyard Slot Accent */}
-                                            <div className="absolute top-2 left-1/2 -translate-x-1/2 w-8 h-1.5 rounded-full bg-black/70 border border-white/25 z-30 pointer-events-none" />
-                                            <img
-                                              src={idCardSrc}
-                                              alt={meta.idCardLabel}
-                                              className="relative z-10 w-full h-full object-contain p-1.5 transition-transform duration-700 group-hover/id:scale-105"
-                                            />
-                                            <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/90 via-black/45 to-transparent opacity-85 group-hover/id:opacity-100 transition-opacity z-20 pointer-events-none" />
-                                            <span className="absolute top-2.5 right-2.5 z-30 w-6 h-6 rounded-full bg-black/65 backdrop-blur-md border border-white/15 flex items-center justify-center text-white/80 group-hover/id:text-tertiary group-hover/id:border-tertiary/50 transition-colors">
-                                                <Maximize2 className="w-3 h-3" />
-                                            </span>
-                                            <div className="absolute bottom-2 left-2 right-2 z-30">
-                                                <span className="block truncate font-mono text-[9px] sm:text-[10px] text-tertiary uppercase tracking-wider font-semibold">
-                                                    {meta.idCardLabel}
+                                        <div className={`w-[210px] sm:w-full sm:col-span-4 min-w-0 ${isEven ? 'order-2 sm:order-1' : 'order-2'}`}>
+                                            <motion.div
+                                                role="button"
+                                                tabIndex={0}
+                                                whileHover={{ y: -4 }}
+                                                transition={{ type: 'spring', stiffness: 280, damping: 20 }}
+                                                onClick={openIdCard}
+                                                onKeyDown={(e) => {
+                                                  if (e.key === 'Enter' || e.key === ' ') {
+                                                    e.preventDefault();
+                                                    openIdCard();
+                                                  }
+                                                }}
+                                                className="relative w-full aspect-[3/4] rounded-2xl overflow-hidden glass-panel bg-zinc-950/90 dynamic-neon-frame group/id shadow-2xl border border-white/15 cursor-pointer text-left"
+                                            >
+                                                {/* Subtle Blurred Backdrop for Non-Cropping Contain Framing */}
+                                                <img
+                                                  src={idCardSrc}
+                                                  alt=""
+                                                  aria-hidden="true"
+                                                  className="absolute inset-0 w-full h-full object-cover blur-xl opacity-30 scale-110 pointer-events-none"
+                                                />
+                                                {/* Lanyard Slot Accent */}
+                                                <div className="absolute top-2 left-1/2 -translate-x-1/2 w-8 h-1.5 rounded-full bg-black/70 border border-white/25 z-30 pointer-events-none" />
+                                                <img
+                                                  src={idCardSrc}
+                                                  alt={meta.idCardLabel}
+                                                  className="absolute inset-0 z-10 w-full h-full object-contain p-2 transition-transform duration-700 group-hover/id:scale-105"
+                                                />
+                                                <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/90 via-black/45 to-transparent opacity-85 group-hover/id:opacity-100 transition-opacity z-20 pointer-events-none" />
+                                                <span className="absolute top-2.5 right-2.5 z-30 w-6 h-6 rounded-full bg-black/65 backdrop-blur-md border border-white/15 flex items-center justify-center text-white/80 group-hover/id:text-tertiary group-hover/id:border-tertiary/50 transition-colors">
+                                                    <Maximize2 className="w-3 h-3" />
                                                 </span>
-                                            </div>
-                                        </motion.button>
+                                                <div className="absolute bottom-2 left-2 right-2 z-30">
+                                                    <span className="block truncate font-mono text-[9px] sm:text-[10px] text-tertiary uppercase tracking-wider font-semibold">
+                                                        {meta.idCardLabel}
+                                                    </span>
+                                                </div>
+                                            </motion.div>
+                                        </div>
                                     )}
 
-                                    <div className={`w-full ${idCardSrc ? 'sm:col-span-8' : 'sm:col-span-12'} aspect-[4/3] rounded-2xl overflow-hidden glass-panel bg-surface-container-low dynamic-neon-frame relative shadow-2xl border border-white/15 ${isEven ? 'order-1 sm:order-2' : 'order-1'}`}>
-                                        {sliderImages.length > 0 ? (
-                                            <ImageSlider
-                                              images={sliderImages}
-                                              interval={exp.company.includes('BRIN') ? 3200 : 2800}
-                                              interactive
-                                              onZoom={openGalleryAt}
-                                              label={exp.company}
-                                            />
-                                        ) : (
-                                            <div className="w-full h-full flex items-center justify-center">
-                                                <span className="text-on-surface-variant font-label-caps tracking-widest text-[12px] text-center px-2">[ ACTIVITY IMAGE PLACEHOLDER ]</span>
-                                            </div>
-                                        )}
+                                    <div className={`w-full ${idCardSrc ? 'sm:col-span-8' : 'sm:col-span-12'} min-w-0 ${isEven ? 'order-1 sm:order-2' : 'order-1'}`}>
+                                        <div className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden glass-panel bg-surface-container-low dynamic-neon-frame shadow-2xl border border-white/15">
+                                            {sliderImages.length > 0 ? (
+                                                <ImageSlider
+                                                  images={sliderImages}
+                                                  interval={exp.company.includes('BRIN') ? 3200 : 2800}
+                                                  interactive
+                                                  onZoom={openGalleryAt}
+                                                  label={exp.company}
+                                                />
+                                            ) : (
+                                                <div className="w-full h-full flex items-center justify-center">
+                                                    <span className="text-on-surface-variant font-label-caps tracking-widest text-[12px] text-center px-2">[ ACTIVITY IMAGE PLACEHOLDER ]</span>
+                                                </div>
+                                            )}
+                                        </div>
                                     </div>
                                 </div>
                             </div>
