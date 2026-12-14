@@ -68,7 +68,9 @@ const ImageSlider = ({ images, interval = 3000, interactive = false, onZoom, lab
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.7, ease: 'easeInOut' }}
-          className="absolute inset-0 w-full h-full object-cover"
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 w-full h-full object-cover object-top"
           alt={`${label} ${safeIndex + 1}`}
         />
       </AnimatePresence>
@@ -404,6 +406,87 @@ export default function App() {
       ],
       projects: [
           {
+              title: "Corporate Compliance Dashboard (CardGuard Suite)",
+              category: "Enterprise Compliance",
+              year: "2026",
+              desc: "Enterprise compliance command center engineered to monitor corporate card governance across more than 325 active institutions and Rp 96.60 billion in tracked credit limits. Built with dual Light and Midnight Dark 3 tone themes, live Google Sheets synchronization, and Cappy the interactive compliance mascot.\n\nKey Capabilities:\n✦ Compliance Command Overview: Live tracking of PTK execution rates, PKS coverage, critical Hold Dana deadlines, and monthly institutional onboarding trends.\n✦ Reguler and Satker Directory: Comprehensive verification checklists separating private corporations, state enterprises, and government Satker institutions with progress bars per PIC.\n✦ Hold Dana Monitoring and Document Modal: Structured expiry alerts with detailed document inspection modals for rapid compliance follow up.\n✦ Executive Reporting and System Audit Log: Automated Excel exports, compliance health index analytics, and searchable system activity trails.",
+              tags: ["React", "Compliance Analytics", "Google Sheets Sync", "Dual Theme UI", "Audit Trail"],
+              badge: "New Project • v2.0",
+              image: "/corporate_compliance/01_live_overview.jpg",
+              sliderImages: [
+                  "/corporate_compliance/01_live_overview.jpg",
+                  "/corporate_compliance/02_dashboard_dark.png",
+                  "/corporate_compliance/03_dashboard_light.png",
+                  "/corporate_compliance/04_live_metrics.jpg",
+                  "/corporate_compliance/05_direktori_instansi.png",
+                  "/corporate_compliance/06_monitoring_hold_dana.png",
+                  "/corporate_compliance/07_dokumen_modal.png",
+                  "/corporate_compliance/08_live_dokumen.jpg",
+                  "/corporate_compliance/09_laporan_analytics.png",
+                  "/corporate_compliance/10_audit_log.png",
+                  "/corporate_compliance/11_live_audit_log.jpg",
+                  "/corporate_compliance/12_tema_pengaturan.png",
+                  "/corporate_compliance/13_design_system.png"
+              ]
+          },
+          {
+              title: "Swift Credit (Credit Lookup Redesign)",
+              category: "Data Analytics",
+              year: "2026",
+              desc: "Complete interface redesign of the enterprise Credit Lookup Analyst Engine indexing over 6.22 million active MySQL customer records. Combines instant 16 digit NIK search, live credit card profile rendering, automated SLIK and eligibility screening, and a bespoke animated card mascot.\n\nKey Capabilities:\n✦ Instant 6.2M+ Record Search Engine: High speed NIK verification with live scanning states, clean profile validation banners, and instant record creation when data is missing.\n✦ Verified Credit Profile and Live Card View: Displays monthly income, 3 month average balance, ASLIRI income verification, BRI product ownership, and SLIK collectibility in one unified layout.\n✦ Credit Calculators and Smart Remarks Suite: Integrated limit tiering, pre approval LNP, RPC, and DSR calculators paired with a one click structured remarks generator modal.\n✦ Turbo Batch Upload and Activity Logs: Fast CSV and Excel bulk ingestion pipeline alongside customizable analyst workspaces and audit logs.",
+              tags: ["UI/UX Redesign", "MySQL 6.2M+ Index", "SLIK Screening", "Credit Calculators", "FastAPI"],
+              badge: "Redesign • v2.0",
+              image: "/credit_lookup_redesign/01_search_hero.png",
+              sliderImages: [
+                  "/credit_lookup_redesign/01_search_hero.png",
+                  "/credit_lookup_redesign/02_credit_profile.png",
+                  "/credit_lookup_redesign/03_welcome_portal.png",
+                  "/credit_lookup_redesign/04_remarks_modal.png",
+                  "/credit_lookup_redesign/05_manage_upload.png",
+                  "/credit_lookup_redesign/06_calculators_suite.png",
+                  "/credit_lookup_redesign/07_smart_text_tools.png",
+                  "/credit_lookup_redesign/08_customization_logs.png",
+                  "/credit_lookup_redesign/09_design_system.png"
+              ]
+          },
+          {
+              title: "Shadow Scoring (Scorecard Redesign)",
+              category: "Data Analytics",
+              year: "2026",
+              desc: "Next generation redesign of the Credit Scorecard Builder Studio built with a crisp neo brutalist interface and custom Inspector cartoon mascot. Empowers risk analysts to configure, simulate, and compare dozens of credit scoring models across thousands of portfolio rows.\n\nKey Capabilities:\n✦ Multi Workspace Scorecard Studio: Manage 56+ credit models with batch JSON export, custom WoE binning variables, dynamic risk grade thresholds, and manual override rules.\n✦ Portfolio Analytics and Decision Distribution: Live summary dashboards across 7,282+ evaluated rows featuring approval rate donuts, score distribution histograms, and portfolio score gauges.\n✦ A/B Testing and Sensitivity Simulation: Side by side challenger versus champion model testing and interactive cutoff threshold sensitivity curves.\n✦ Seamless Data Import and Export: Drag and drop Excel dataset ingestion with instant CSV and Excel result exports.",
+              tags: ["UI/UX Redesign", "Risk Modeling", "A/B Testing", "Sensitivity Analysis", "WoE / IV / KS"],
+              badge: "Redesign • Studio",
+              image: "/scorecard_redesign/01_scorecard_management.png",
+              sliderImages: [
+                  "/scorecard_redesign/01_scorecard_management.png",
+                  "/scorecard_redesign/02_results_summary.png",
+                  "/scorecard_redesign/03_ab_testing.png",
+                  "/scorecard_redesign/04_sensitivity.png",
+                  "/scorecard_redesign/05_workspace_selector.png",
+                  "/scorecard_redesign/06_configure_variables.png",
+                  "/scorecard_redesign/07_risk_grades.png",
+                  "/scorecard_redesign/08_override_rules.png",
+                  "/scorecard_redesign/09_import_data.png",
+                  "/scorecard_redesign/10_design_system.png"
+              ]
+          },
+          {
+              title: "Dhira Foundation Admin (Redesign)",
+              category: "Financial Operations",
+              year: "2026",
+              desc: "Full UI/UX and architecture redesign of Yayasan Dhira's internal management web app and mobile PWA using a neo brutalist corporate cartoon design system. Unifies executive finance tracking, patient mental health rehabilitation analytics, swipe attendance, and AI powered operational insights.\n\nKey Capabilities:\n✦ Executive Finance and Allocation Dashboard: Interactive 30 day cashflow and net flow area charts, surplus margin metrics, and a 68% patient care fund allocation breakdown.\n✦ Corporate Cartoon Role Mascot System: 8 bespoke animated mascots tailored to RBAC roles (Admin, Stakeholder, Inspector, Akuntan, Dokter, Perawat, Psikolog, Staff) plus 13 custom menu icons.\n✦ Desktop and iPhone PWA Experience: Seamless mobile flow covering Cloudflare Turnstile login, swipe to check in and check out attendance, and staff clinical logbooks.\n✦ Clinical Analytics and Executive AI Insights: Unified patient therapy session tracking, team attendance monitoring, and automated monthly financial recommendations.",
+              tags: ["Next.js 16", "TypeScript", "Tailwind v4", "Supabase + PWA", "UI/UX Redesign"],
+              badge: "Redesign • PWA",
+              image: "/dhira_redesign/01_overview_showcase.png",
+              sliderImages: [
+                  "/dhira_redesign/01_overview_showcase.png",
+                  "/dhira_redesign/02_executive_dashboard.png",
+                  "/dhira_redesign/03_mobile_pwa_flow.png",
+                  "/dhira_redesign/04_clinical_ai_insights.png",
+                  "/dhira_redesign/05_design_system_mascots.png"
+              ]
+          },
+          {
               title: "Credit Data System",
               category: "Data Analytics",
               year: "2026",
@@ -613,10 +696,24 @@ export default function App() {
       };
     }
 
-    // Default 'All Projects' (8 items) - Symmetrical & Responsive Bento Grid:
-    // Row 1 (Two Flagship Enterprise Systems): Item 0 (span 6) + Item 1 (span 6) = 12 cols
-    // Row 2 (Data Science & AI Suite): Item 2 (span 4) + Item 3 (span 4) + Item 4 (span 4) = 12 cols
-    // Row 3 (Engineering & Research): Item 5 (span 4) + Item 6 (span 4) + Item 7 (span 4) = 12 cols
+    // Default 'All Projects' (12 items) - Symmetrical & Responsive Bento Grid:
+    // Rows 1-3 (6 Flagship & Redesign Platforms): 3 rows of 2 cards (lg:col-span-6) = 12 cols/row
+    // Rows 4-5 (6 Core Analytics, AI & Research Works): 2 rows of 3 cards (lg:col-span-4) = 12 cols/row
+    if (total === 12) {
+      if (idx < 6) {
+        return {
+          span: 'col-span-12 lg:col-span-6',
+          aspect: 'aspect-[16/10] md:aspect-[16/9]',
+          isFeatured: true
+        };
+      }
+      return {
+        span: 'col-span-12 sm:col-span-6 lg:col-span-4',
+        aspect: 'aspect-[16/10]',
+        isFeatured: false
+      };
+    }
+
     const bentoConfig = [
       { span: 'col-span-12 lg:col-span-6', aspect: 'aspect-[16/10] md:aspect-[16/9]', isFeatured: true },
       { span: 'col-span-12 lg:col-span-6', aspect: 'aspect-[16/10] md:aspect-[16/9]', isFeatured: true },
@@ -1083,6 +1180,8 @@ export default function App() {
                                   <img 
                                       src={proj.image} 
                                       alt={proj.title} 
+                                      loading="lazy"
+                                      decoding="async"
                                       className={`absolute inset-0 w-full h-full ${proj.objectFit || 'object-cover'} opacity-85 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700 z-0`} 
                                   />
                               ) : (
