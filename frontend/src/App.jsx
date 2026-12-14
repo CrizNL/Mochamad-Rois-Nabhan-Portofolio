@@ -1751,35 +1751,34 @@ export default function App() {
                                       }`}
                                     />
 
-                                    {/* Header: Cartoon Role Badge + Title + Duration */}
-                                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-5">
-                                        <div className="flex items-start gap-3.5">
-                                            <CartoonCareerBadge variant={meta.variant} className="w-12 h-12 sm:w-14 sm:h-14 mt-0.5" />
-                                            <div>
-                                                <div className="flex flex-wrap items-center gap-2">
-                                                    <h3 className="font-headline-md text-[20px] sm:text-[23px] font-bold text-on-surface group-hover:text-tertiary transition-colors leading-tight">
+                                    {/* Header: Cartoon Role Badge + Full-Width Title & Compact Duration */}
+                                    <div className="flex items-start gap-3.5 mb-5">
+                                        <CartoonCareerBadge variant={meta.variant} className="w-11 h-11 sm:w-12 sm:h-12 shrink-0 mt-0.5" />
+                                        <div className="flex-1 min-w-0">
+                                            <div className="flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1.5">
+                                                <div className="flex flex-wrap items-center gap-2 min-w-0">
+                                                    <h3 className="font-headline-md text-[18px] sm:text-[20px] font-bold text-on-surface group-hover:text-tertiary transition-colors leading-snug">
                                                         {exp.role}
                                                     </h3>
                                                     {meta.isCurrent && (
-                                                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 font-mono text-[10px] font-bold uppercase tracking-wider">
+                                                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 font-mono text-[9px] font-bold uppercase tracking-wider shrink-0">
                                                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                                                         Active
                                                       </span>
                                                     )}
                                                 </div>
-                                                <p className="font-label-caps text-[12px] sm:text-[13px] text-primary font-semibold uppercase tracking-wide mt-1">
-                                                    {exp.company}
-                                                </p>
-                                                <div className="flex items-center gap-1.5 text-[12px] text-on-surface-variant mt-1">
-                                                    <MapPin className="w-3.5 h-3.5 text-tertiary/80 shrink-0" />
-                                                    <span>{meta.location}</span>
-                                                </div>
+                                                <span className="card-tag-pill font-mono text-[10px] bg-surface-container/90 border border-tertiary/30 px-2.5 py-0.5 rounded-full text-tertiary shrink-0 font-semibold tracking-tight whitespace-nowrap">
+                                                    {exp.duration}
+                                                </span>
+                                            </div>
+                                            <p className="font-label-caps text-[12px] sm:text-[13px] text-primary font-semibold uppercase tracking-wide mt-1 leading-snug">
+                                                {exp.company}
+                                            </p>
+                                            <div className="flex items-center gap-1.5 text-[12px] text-on-surface-variant mt-1">
+                                                <MapPin className="w-3.5 h-3.5 text-tertiary/80 shrink-0" />
+                                                <span>{meta.location}</span>
                                             </div>
                                         </div>
-
-                                        <span className="card-tag-pill font-mono text-[11px] sm:text-[12px] bg-surface-container/90 border border-tertiary/30 px-3 py-1 rounded-full text-tertiary shrink-0 self-start font-semibold">
-                                            {exp.duration}
-                                        </span>
                                     </div>
 
                                     {/* Animated Role Skill Card Tags */}
