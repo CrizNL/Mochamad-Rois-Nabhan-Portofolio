@@ -17,7 +17,6 @@ import {
 } from 'lucide-react';
 import { MatrixRain } from '@/components/ui/matrix-rain';
 import {
-  HeroAnalystMascot,
   CartoonDataAnalystDesk,
   CartoonLabAndScorecard,
   CartoonLevelUpCoder,
@@ -26,6 +25,7 @@ import {
   PhysicsAtomBadge,
   CartoonCareerBadge,
 } from '@/components/ui/CartoonAnalystScenes';
+import { SpatialDoomHero } from '@/components/ui/SpatialDoomHero';
 
 const ImageSlider = ({ images, interval = 3000, interactive = false, onZoom, label = 'Activity' }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -895,184 +895,22 @@ export default function App() {
       </nav>
 
       <main className="pt-[88px] sm:pt-[98px]">
-        {/* Hero Section */}
-        <section id="home" className="min-h-[calc(100vh-98px)] flex items-center relative px-4 sm:px-6 md:px-8 pt-6 sm:pt-10 pb-14 sm:pb-16 overflow-x-clip">
-          {/* Kinetic Noir Cyber Grid */}
-          <div className="absolute inset-0 cyber-grid opacity-35 pointer-events-none z-0"></div>
-
-          {/* Ambient Kinetic Matrix Rain Ornament (Right-biased Proportional Cyber Vignette) */}
-          <div className="absolute right-0 top-0 bottom-0 w-full md:w-[58%] z-0 overflow-hidden pointer-events-none opacity-25 md:opacity-35 [mask-image:radial-gradient(ellipse_75%_65%_at_70%_45%,black_35%,transparent_85%)]">
-            <MatrixRain
-              color="#3cddc7"
-              highlight="#e0fbf8"
-              background="#090a10"
-              density={0.5}
-              fontSize={16}
-              glow={2.5}
-              speed={0.6}
-              trail={0.93}
-              pointerResponse={false}
-              className="w-full h-full"
-            />
-          </div>
-
-          {/* Tech Corner Crosshairs */}
-          <span className="absolute top-6 left-6 font-mono text-tertiary/25 text-xs pointer-events-none select-none hidden md:block">+</span>
-          <span className="absolute bottom-6 left-6 font-mono text-tertiary/25 text-xs pointer-events-none select-none hidden md:block">+</span>
-          <span className="absolute top-6 right-6 font-mono text-tertiary/25 text-xs pointer-events-none select-none hidden md:block">+</span>
-          <span className="absolute bottom-6 right-6 font-mono text-tertiary/25 text-xs pointer-events-none select-none hidden md:block">+</span>
-
-          <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 relative z-10 items-center">
-            <motion.div 
-              initial={{ opacity: 0, y: 32 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-              className="col-span-1 lg:col-span-7 lg:pr-6 relative z-20"
-            >
-              <div className="flex flex-wrap items-center gap-3 mb-6">
-                <div className="card-tag-pill inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-surface-container-high border border-tertiary/30 shadow-sm">
-                  <span className="w-2 h-2 rounded-full bg-tertiary shadow-[0_0_8px_#3cddc7]"></span>
-                  <span className="font-label-caps text-[12px] sm:text-[13px] text-tertiary tracking-widest uppercase font-semibold">{portfolioData.profile.title}</span>
-                </div>
-                <HeroAnalystMascot />
-              </div>
-              <h1 className="font-display-xl text-[34px] sm:text-[50px] lg:text-[62px] xl:text-[72px] font-extrabold text-on-surface leading-[1.08] mb-5 sm:mb-6">
-                HI, I&apos;M <br/>
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-secondary to-tertiary italic font-black uppercase py-1 pr-4">{portfolioData.profile.name}</span><br/>
-                DATA <span className="font-light italic text-on-surface-variant">DRIVEN</span>.
-              </h1>
-              <p className="font-body-lg text-[14px] sm:text-[16px] lg:text-[17px] text-on-surface-variant max-w-xl mb-7 sm:mb-8 leading-relaxed">
-                {portfolioData.profile.description}
-              </p>
-              <div className="flex flex-wrap gap-3.5 sm:gap-5 items-center">
-                <a className="bg-secondary-container text-white px-6 sm:px-8 py-3.5 sm:py-4 rounded-full font-label-caps text-[13px] sm:text-[14px] uppercase tracking-wider hover:scale-105 transition-all duration-300 shadow-[0_0_20px_rgba(49,49,192,0.4)] hover:shadow-[0_0_28px_rgba(60,221,199,0.35)]" href="#portfolio">View Work</a>
-                <a className="glass-panel text-on-surface px-6 sm:px-8 py-3.5 sm:py-4 rounded-full font-label-caps text-[13px] sm:text-[14px] uppercase tracking-wider border-tertiary border hover:scale-105 transition-all duration-300 flex items-center gap-2" href="#contact">
-                  Let&apos;s Collaborate <ArrowRight size={18} />
-                </a>
-              </div>
-            </motion.div>
-            
-            <motion.div 
-              initial={{ opacity: 0, scale: 0.92, y: 16 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{ duration: 0.85, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
-              className="col-span-1 lg:col-span-5 relative mt-4 lg:mt-0 z-10 w-full max-w-[300px] sm:max-w-[340px] lg:max-w-[365px] mx-auto lg:ml-auto group pt-2 sm:pt-4 pb-2 sm:pb-6"
-            >
-              {/* Ambient Backing Glow Aura */}
-              <div className="absolute -inset-3 rounded-[34px] bg-gradient-to-tr from-secondary/35 via-tertiary/25 to-primary/25 blur-2xl opacity-45 group-hover:opacity-75 transition-opacity duration-700 pointer-events-none -z-10"></div>
-
-              {/* Floating Top-Right Active Role Chip (Desktop/Tablet) */}
-              <motion.div
-                initial={{ opacity: 0, y: -12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, delay: 0.45 }}
-                className="hidden sm:flex items-center gap-2.5 absolute -top-2 -right-3 lg:-right-4 z-30 px-3.5 py-2 rounded-2xl bg-zinc-950/90 backdrop-blur-xl border border-tertiary/35 shadow-[0_12px_28px_rgba(0,0,0,0.55)]"
-              >
-                <span className="w-7 h-7 rounded-xl bg-tertiary/15 border border-tertiary/30 flex items-center justify-center text-tertiary">
-                  <Briefcase className="w-3.5 h-3.5" />
-                </span>
-                <div className="leading-tight">
-                  <div className="font-mono text-[9px] uppercase tracking-widest text-emerald-400 flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                    ACTIVE ROLE
-                  </div>
-                  <div className="text-[12px] font-bold text-white">BRI • Danantara</div>
-                </div>
-              </motion.div>
-
-              {/* Spinning Conic Neon Rim Frame */}
-              <div className="relative p-[2px] rounded-[26px] sm:rounded-[28px] overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.65)]">
-                <div className="absolute -inset-[40%] portrait-halo-spin opacity-80 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
-
-                <div
-                  onClick={() =>
-                    setModalMedia({
-                      title: `${portfolioData.profile.name}, S.Si`,
-                      category: 'Profile Portrait',
-                      year: '2026',
-                      badge: 'Data Analyst • BRI Danantara',
-                      desc: portfolioData.profile.description,
-                      image: '/nabhan-batik.png',
-                      tags: ['Material Physics', 'Data Analyst', 'Machine Learning', 'BRI Danantara'],
-                    })
-                  }
-                  className="relative w-full aspect-[3/4] rounded-[24px] sm:rounded-[26px] overflow-hidden bg-[#4d0919] flex items-center justify-center cursor-pointer"
-                >
-                  {/* Animated Holographic Scanline */}
-                  <div className="animate-cyber-scan"></div>
-
-                  {/* Top Studio Status Pills */}
-                  <div className="absolute top-3 left-3 right-3 z-30 flex items-center justify-between pointer-events-none">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/15 font-mono text-[10px] text-tertiary font-semibold tracking-wider">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                      ID // 2026.RN
-                    </span>
-                    <span className="w-8 h-8 rounded-full bg-black/55 backdrop-blur-md border border-white/15 flex items-center justify-center text-white/80 group-hover:text-tertiary group-hover:border-tertiary/50 group-hover:scale-110 transition-all">
-                      <Maximize2 className="w-3.5 h-3.5" />
-                    </span>
-                  </div>
-
-                  <img
-                    src="/nabhan-batik.png"
-                    alt="Mochamad Rois Nabhan Portrait"
-                    className="w-full h-full object-contain object-center group-hover:scale-[1.03] transition-transform duration-700"
-                  />
-
-                  {/* Subtle Bottom Vignette & Location Strip */}
-                  <div className="absolute inset-x-0 bottom-0 h-24 sm:h-28 bg-gradient-to-t from-black/85 via-black/35 to-transparent pointer-events-none z-20" />
-                  <div className="absolute bottom-3 left-3 right-3 z-30 flex items-end justify-end pointer-events-none">
-                    <div className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-black/65 backdrop-blur-md border border-white/15 text-right">
-                      <div className="text-[11px] font-bold text-white leading-tight flex items-center justify-end gap-1.5">
-                        <MapPin className="w-3 h-3 text-tertiary" />
-                        South Jakarta
-                      </div>
-                      <div className="font-mono text-[9px] text-tertiary/85 tracking-wider uppercase">
-                        VERIFIED PROFILE
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Mobile-Safe Credentials Row (Never clipped or overlapping portrait on iPhone/Android) */}
-              <div className="mt-3.5 grid grid-cols-2 gap-2.5 sm:hidden">
-                <div className="bg-zinc-950/90 backdrop-blur-xl px-3 py-2.5 rounded-2xl border border-tertiary/30 flex items-center gap-2.5 shadow-lg">
-                  <PhysicsAtomBadge className="w-9 h-9" />
-                  <div className="min-w-0">
-                    <div className="font-display-xl text-[20px] font-black leading-none text-tertiary">S.Si</div>
-                    <div className="font-label-caps text-[9px] text-on-surface-variant uppercase tracking-wider mt-0.5 truncate">Material Physics</div>
-                  </div>
-                </div>
-                <div className="bg-zinc-950/90 backdrop-blur-xl px-3 py-2.5 rounded-2xl border border-tertiary/30 flex items-center gap-2.5 shadow-lg">
-                  <span className="w-8 h-8 rounded-xl bg-tertiary/15 border border-tertiary/30 flex items-center justify-center text-tertiary shrink-0">
-                    <Briefcase className="w-4 h-4" />
-                  </span>
-                  <div className="min-w-0 leading-tight">
-                    <div className="font-mono text-[8px] uppercase tracking-wider text-emerald-400 flex items-center gap-1">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                      ACTIVE
-                    </div>
-                    <div className="text-[11px] font-bold text-white truncate mt-0.5">BRI • Danantara</div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Upgraded Floating Bottom-Left Physics Degree Badge (Desktop/Tablet) */}
-              <motion.div
-                initial={{ opacity: 0, x: -16 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.75, delay: 0.4 }}
-                className="hidden sm:flex absolute bottom-0 -left-5 lg:-left-7 bg-zinc-950/90 backdrop-blur-2xl px-4 py-3.5 rounded-2xl border border-tertiary/30 shadow-[0_18px_40px_rgba(0,0,0,0.65)] z-30 items-center gap-3.5"
-              >
-                <PhysicsAtomBadge className="w-11 h-11" />
-                <div>
-                  <div className="font-display-xl text-[28px] font-black leading-none text-tertiary">S.Si</div>
-                  <div className="font-label-caps text-[11px] text-on-surface-variant uppercase tracking-wider mt-1">Material Physics</div>
-                </div>
-              </motion.div>
-            </motion.div>
-          </div>
-        </section>
+        {/* Spatial 3D Doctor Doom Landing Page Hero */}
+        <SpatialDoomHero
+          profile={portfolioData.profile}
+          projectCount={portfolioData.projects.length}
+          onOpenPortrait={() =>
+            setModalMedia({
+              title: `${portfolioData.profile.name}, S.Si`,
+              category: 'Profile Portrait',
+              year: '2026',
+              badge: 'Data Analyst • BRI Danantara',
+              desc: portfolioData.profile.description,
+              image: '/nabhan-batik.png',
+              tags: ['Material Physics', 'Data Analyst', 'Machine Learning', 'BRI Danantara'],
+            })
+          }
+        />
 
         {/* Kinetic Noir Section Divider */}
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 md:px-8 py-4 flex items-center justify-between pointer-events-none select-none z-10">
