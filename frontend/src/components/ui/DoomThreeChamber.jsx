@@ -61,17 +61,17 @@ const ARCANE_FRAGMENT = /* glsl */ `
     // Soft radial pulse wave
     float wave = smoothstep(0.14, 0.0, abs(r - fract(uTime * 0.22)));
 
-    vec3 emerald = vec3(0.063, 0.725, 0.506);
-    vec3 cyan = vec3(0.235, 0.867, 0.780);
-    vec3 gold = vec3(0.984, 0.749, 0.141);
+    vec3 emerald = vec3(0.03, 0.36, 0.25);
+    vec3 cyan = vec3(0.08, 0.50, 0.45);
+    vec3 gold = vec3(0.62, 0.44, 0.08);
 
-    vec3 col = emerald * core * 1.25;
-    col += cyan * (ring2 * 0.55 + ring3 * 0.7 + wave * 0.32);
-    col += emerald * (runeOuter * 0.85 + ring1 * 0.22);
-    col += gold * runeMid * 0.55;
+    vec3 col = emerald * core * 0.95;
+    col += cyan * (ring2 * 0.38 + ring3 * 0.45 + wave * 0.20);
+    col += emerald * (runeOuter * 0.55 + ring1 * 0.16);
+    col += gold * runeMid * 0.35;
 
-    float edgeFade = smoothstep(1.0, 0.68, r);
-    float alpha = clamp((core * 0.75 + ring1 * 0.55 + ring2 * 0.6 + ring3 * 0.65 + wave * 0.25) * edgeFade * uIntensity, 0.0, 0.9);
+    float edgeFade = smoothstep(1.0, 0.62, r);
+    float alpha = clamp((core * 0.55 + ring1 * 0.35 + ring2 * 0.40 + ring3 * 0.42 + wave * 0.18) * edgeFade * uIntensity, 0.0, 0.58);
 
     gl_FragColor = vec4(col, alpha);
   }
@@ -102,11 +102,11 @@ const FLOOR_FRAGMENT = /* glsl */ `
     float pulse = smoothstep(1.2, 0.0, abs(dist - mod(uTime * 2.4, 16.0)));
     float fade = smoothstep(15.5, 1.8, dist);
 
-    vec3 baseCol = vec3(0.063, 0.725, 0.506);
-    vec3 pulseCol = vec3(0.384, 0.980, 0.890);
+    vec3 baseCol = vec3(0.03, 0.34, 0.24);
+    vec3 pulseCol = vec3(0.10, 0.56, 0.48);
 
-    vec3 col = mix(baseCol, pulseCol, pulse * 0.75);
-    float alpha = line * (0.28 + pulse * 0.55) * fade;
+    vec3 col = mix(baseCol, pulseCol, pulse * 0.55);
+    float alpha = line * (0.14 + pulse * 0.24) * fade;
     if (alpha < 0.01) discard;
 
     gl_FragColor = vec4(col, alpha);
@@ -164,40 +164,41 @@ export default function DoomThreeChamber({
       return undefined;
     }
 
-    // Color & Tone Mapping Discipline (ACES Filmic + sRGB)
+    // Color & Tone Mapping Discipline (Dark Moody Obsidian ACES Filmic)
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.18;
+    renderer.toneMappingExposure = 0.76;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.setClearColor(0x060b0c, 0);
+    renderer.setClearColor(0x040708, 0);
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
     renderer.domElement.style.display = 'block';
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x060c0c, 0.045);
+    scene.fog = new THREE.FogExp2(0x040708, 0.068);
 
     const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 60);
     camera.position.set(0, 0.55, 8.6);
 
-    // Studio Metallic IBL via RoomEnvironment + PMREMGenerator
+    // Restrained Studio Metallic IBL (keeps gunmetal dark & eye-friendly)
     const pmrem = new THREE.PMREMGenerator(renderer);
     const roomEnv = new RoomEnvironment();
     const envRT = pmrem.fromScene(roomEnv, 0.04);
     scene.environment = envRT.texture;
+    scene.environmentIntensity = 0.36;
     roomEnv.dispose();
 
-    // Constrained Architectural 3-Point Lighting (Key + Latverian Emerald Rim + Gold Accent)
-    const keyLight = new THREE.DirectionalLight(0xd1fae5, 2.2);
+    // Moody Dark Latverian 3-Point Lighting
+    const keyLight = new THREE.DirectionalLight(0x6ee7b7, 1.1);
     keyLight.position.set(5, 7, 6);
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x10b981, 3.4);
+    const rimLight = new THREE.DirectionalLight(0x059669, 1.85);
     rimLight.position.set(-6, 3, -5);
     scene.add(rimLight);
 
-    const goldLight = new THREE.PointLight(0xfbbf24, 3.2, 16, 1.5);
+    const goldLight = new THREE.PointLight(0xd97706, 1.4, 15, 1.8);
     goldLight.position.set(3.2, 2.1, 2.8);
     scene.add(goldLight);
 
@@ -213,55 +214,55 @@ export default function DoomThreeChamber({
       return m;
     };
 
-    // PBR Materials: Brushed Titanium Steel, Latverian Emerald Alloy, Ornate Gold, Obsidian
+    // Dark Moody PBR Materials: Smoked Gunmetal Titanium, Deep Latverian Emerald, Antique Gold, Obsidian
     const titaniumMat = trackMat(
       new THREE.MeshStandardMaterial({
-        color: 0xcbd5e1,
+        color: 0x475569,
         metalness: 0.92,
-        roughness: 0.22,
+        roughness: 0.28,
       })
     );
     const darkSteelMat = trackMat(
       new THREE.MeshStandardMaterial({
-        color: 0x334155,
+        color: 0x1e293b,
         metalness: 0.88,
-        roughness: 0.3,
+        roughness: 0.34,
       })
     );
     const emeraldArmorMat = trackMat(
       new THREE.MeshStandardMaterial({
-        color: 0x0a5c3e,
-        emissive: 0x052e20,
-        emissiveIntensity: 0.45,
-        metalness: 0.78,
-        roughness: 0.26,
+        color: 0x064e3b,
+        emissive: 0x022c22,
+        emissiveIntensity: 0.32,
+        metalness: 0.8,
+        roughness: 0.3,
       })
     );
     const goldMat = trackMat(
       new THREE.MeshStandardMaterial({
-        color: 0xfbbf24,
-        emissive: 0x451a03,
-        emissiveIntensity: 0.25,
-        metalness: 0.95,
-        roughness: 0.18,
+        color: 0xb45309,
+        emissive: 0x271002,
+        emissiveIntensity: 0.2,
+        metalness: 0.92,
+        roughness: 0.24,
       })
     );
     const cyanGlowMat = trackMat(
       new THREE.MeshStandardMaterial({
-        color: 0x62fae3,
-        emissive: 0x3cddc7,
-        emissiveIntensity: 2.0,
-        metalness: 0.2,
-        roughness: 0.15,
+        color: 0x14b8a6,
+        emissive: 0x0d9488,
+        emissiveIntensity: 0.95,
+        metalness: 0.25,
+        roughness: 0.22,
       })
     );
     const obsidianMat = trackMat(
       new THREE.MeshStandardMaterial({
-        color: 0x0b1514,
-        emissive: 0x041d17,
-        emissiveIntensity: 0.35,
+        color: 0x060b0b,
+        emissive: 0x02120e,
+        emissiveIntensity: 0.18,
         metalness: 0.65,
-        roughness: 0.38,
+        roughness: 0.42,
       })
     );
 
@@ -277,7 +278,7 @@ export default function DoomThreeChamber({
         fragmentShader: ARCANE_FRAGMENT,
         uniforms: {
           uTime: { value: 0 },
-          uIntensity: { value: 0.92 },
+          uIntensity: { value: 0.48 },
         },
         transparent: true,
         depthWrite: false,
@@ -390,18 +391,18 @@ export default function DoomThreeChamber({
     const shardGeo = trackGeo(new THREE.CylinderGeometry(0.085, 0.085, 0.028, 6));
     const shardMat = trackMat(
       new THREE.MeshStandardMaterial({
-        color: 0xffffff,
-        emissive: 0x10b981,
-        emissiveIntensity: 0.7,
+        color: 0x94a3b8,
+        emissive: 0x065f46,
+        emissiveIntensity: 0.28,
         metalness: 0.85,
-        roughness: 0.2,
+        roughness: 0.28,
       })
     );
     const shardMesh = new THREE.InstancedMesh(shardGeo, shardMat, shardCount);
     const shardMeta = [];
-    const colorEmerald = new THREE.Color(0x10b981);
-    const colorCyan = new THREE.Color(0x3cddc7);
-    const colorGold = new THREE.Color(0xfbbf24);
+    const colorEmerald = new THREE.Color(0x065f46);
+    const colorCyan = new THREE.Color(0x0f766e);
+    const colorGold = new THREE.Color(0x92400e);
 
     for (let i = 0; i < shardCount; i += 1) {
       const data = {
@@ -593,12 +594,12 @@ export default function DoomThreeChamber({
     <div
       ref={containerRef}
       aria-hidden="true"
-      className="absolute inset-0 z-0 overflow-hidden pointer-events-none select-none"
+      className="absolute inset-0 z-0 overflow-hidden pointer-events-none select-none bg-[#050809]"
     >
-      {/* Subtle Deep Emerald Chamber Vignettes framing the WebGL Canvas */}
-      <div className="absolute -top-24 right-[-10%] w-[560px] h-[480px] rounded-full bg-emerald-500/12 blur-[130px]" />
-      <div className="absolute bottom-[-12%] left-[-8%] w-[460px] h-[400px] rounded-full bg-tertiary/8 blur-[120px]" />
-      <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-background via-background/65 to-transparent z-10" />
+      {/* Deep Obsidian Radial & Left-Side Reading Veil for Eye-Friendly Dark Contrast */}
+      <div className="absolute inset-0 bg-gradient-to-r from-[#050809]/92 via-[#050809]/60 to-[#050809]/25 z-10" />
+      <div className="absolute -top-24 right-[-10%] w-[520px] h-[440px] rounded-full bg-emerald-950/35 blur-[140px] z-10" />
+      <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-background via-background/80 to-transparent z-10" />
     </div>
   );
 }

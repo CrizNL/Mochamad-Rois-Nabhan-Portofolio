@@ -54,7 +54,7 @@ export function SpatialDoomHero({ profile, projectCount = 12, onOpenPortrait }) 
 
   const glareX = useTransform(springX, [-1, 1], [15, 85]);
   const glareY = useTransform(springY, [-1, 1], [15, 85]);
-  const glareBg = useMotionTemplate`radial-gradient(circle at ${glareX}% ${glareY}%, rgba(98, 250, 227, 0.24) 0%, rgba(16, 185, 129, 0.08) 32%, transparent 68%)`;
+  const glareBg = useMotionTemplate`radial-gradient(circle at ${glareX}% ${glareY}%, rgba(16, 185, 129, 0.14) 0%, rgba(6, 78, 59, 0.06) 34%, transparent 68%)`;
 
   // Scroll-driven spatial camera depth ratio (0 .. 1 within Hero viewport)
   useEffect(() => {
@@ -180,7 +180,7 @@ export function SpatialDoomHero({ profile, projectCount = 12, onOpenPortrait }) 
               whileHover={{ y: -3, scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
               href="#portfolio"
-              className="inline-flex items-center gap-2.5 px-6 sm:px-8 py-3.5 sm:py-4 rounded-full font-label-caps text-[13px] sm:text-[14px] uppercase tracking-wider font-bold text-zinc-950 bg-gradient-to-r from-emerald-400 via-tertiary to-emerald-300 shadow-[0_12px_32px_rgba(16,185,129,0.35),inset_0_1px_0_rgba(255,255,255,0.5)] hover:shadow-[0_16px_40px_rgba(60,221,199,0.5)] transition-shadow duration-300"
+              className="inline-flex items-center gap-2.5 px-6 sm:px-8 py-3.5 sm:py-4 rounded-full font-label-caps text-[13px] sm:text-[14px] uppercase tracking-wider font-bold text-white bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-700 border border-emerald-400/40 shadow-[0_12px_32px_rgba(4,47,36,0.65),inset_0_1px_0_rgba(255,255,255,0.2)] hover:border-emerald-300/70 hover:shadow-[0_14px_36px_rgba(16,185,129,0.28)] transition-all duration-300"
             >
               <span>View Work</span>
               <ArrowRight size={17} />
@@ -250,10 +250,10 @@ export function SpatialDoomHero({ profile, projectCount = 12, onOpenPortrait }) 
             style={{ rotateX, rotateY }}
             className="relative w-full spatial-preserve"
           >
-            {/* Z = -42px Deep Arcane Emerald Halo Backdrop */}
+            {/* Z = -42px Deep Dark Emerald Shadow Aura Backdrop */}
             <div
               style={{ transform: 'translateZ(-42px)' }}
-              className="absolute -inset-4 rounded-[36px] bg-gradient-to-tr from-emerald-500/40 via-tertiary/25 to-amber-400/20 blur-2xl opacity-55 group-hover:opacity-90 transition-opacity duration-700 pointer-events-none"
+              className="absolute -inset-4 rounded-[36px] bg-gradient-to-tr from-emerald-950/70 via-teal-950/45 to-amber-950/25 blur-2xl opacity-75 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"
             />
 
             {/* Z = +58px Floating Top-Left Spatial Doctor Doom Crest Orb (Desktop/Tablet) */}
@@ -282,8 +282,8 @@ export function SpatialDoomHero({ profile, projectCount = 12, onOpenPortrait }) 
             </div>
 
             {/* Z = 0px Core Metallic Emerald Monolith Frame */}
-            <div className="relative p-[2.5px] rounded-[26px] sm:rounded-[28px] overflow-hidden shadow-[0_28px_70px_rgba(0,0,0,0.75),0_0_40px_rgba(16,185,129,0.2)]">
-              <div className="absolute -inset-[40%] doom-halo-spin opacity-85 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+            <div className="relative p-[2px] rounded-[26px] sm:rounded-[28px] overflow-hidden shadow-[0_28px_70px_rgba(0,0,0,0.85),0_0_28px_rgba(6,78,59,0.35)]">
+              <div className="absolute -inset-[40%] doom-halo-spin opacity-55 group-hover:opacity-80 transition-opacity duration-500 pointer-events-none" />
 
               <div
                 onClick={onOpenPortrait}
