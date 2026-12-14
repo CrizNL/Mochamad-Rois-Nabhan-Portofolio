@@ -5,26 +5,26 @@ import { DoomSpatialStage } from './DoomSpatialStage';
 
 const CAMERA_PRESETS = {
   sovereign: {
-    posDesktop: [0, 0.55, 8.6],
-    posMobile: [0, 0.7, 10.6],
-    lookDesktop: [1.35, 0.05, 0],
+    posDesktop: [0, 0.45, 9.2],
+    posMobile: [0, 0.55, 11.0],
+    lookDesktop: [1.4, 0.0, 0],
     lookMobile: [0, -0.1, 0],
   },
   arcane: {
-    posDesktop: [2.2, -0.55, 6.4],
-    posMobile: [0.8, -0.4, 8.4],
-    lookDesktop: [2.15, 0.15, -0.3],
-    lookMobile: [0, 0.1, -0.3],
+    posDesktop: [1.4, -0.25, 7.6],
+    posMobile: [0.5, -0.2, 9.4],
+    lookDesktop: [1.9, 0.1, -0.4],
+    lookMobile: [0, 0.05, -0.4],
   },
   tactical: {
-    posDesktop: [-2.4, 2.85, 8.9],
-    posMobile: [-1.1, 2.5, 10.8],
-    lookDesktop: [1.2, -0.35, -0.6],
-    lookMobile: [0, -0.35, -0.6],
+    posDesktop: [-1.5, 1.85, 9.6],
+    posMobile: [-0.7, 1.65, 11.2],
+    lookDesktop: [1.1, -0.2, -0.5],
+    lookMobile: [0, -0.25, -0.5],
   },
 };
 
-// Custom GLSL Shader: Swirling Latverian Emerald Arcane Energy Portal
+// Subtle Atmospheric Latverian Halo Shader (restrained, calm ambient depth)
 const ARCANE_VERTEX = /* glsl */ `
   varying vec2 vUv;
   void main() {
@@ -45,39 +45,26 @@ const ARCANE_FRAGMENT = /* glsl */ `
 
     float angle = atan(p.y, p.x);
 
-    // Concentric arcane rings + swirling mystic plasma
-    float ring1 = smoothstep(0.03, 0.0, abs(r - 0.86));
-    float ring2 = smoothstep(0.025, 0.0, abs(r - 0.62));
-    float ring3 = smoothstep(0.02, 0.0, abs(r - 0.36));
+    // Whisper-thin concentric hairline rings
+    float ringOuter = smoothstep(0.014, 0.0, abs(r - 0.84));
+    float ringInner = smoothstep(0.012, 0.0, abs(r - 0.56));
+    float subtleTick = step(0.55, sin(angle * 12.0 + uTime * 0.25)) * ringOuter;
 
-    // Segmented rune ticks along outer & middle rings
-    float runeOuter = step(0.35, sin(angle * 18.0 + uTime * 0.9)) * ring1;
-    float runeMid = step(0.25, sin(angle * 12.0 - uTime * 1.25)) * ring2;
+    // Calm atmospheric radial mist
+    float mist = exp(-r * 2.8) * (0.85 + 0.15 * sin(uTime * 0.6));
 
-    // Swirling emerald plasma core
-    float swirl = 0.5 + 0.5 * sin(angle * 4.0 - r * 9.0 + uTime * 1.8);
-    float core = exp(-r * 3.1) * (0.65 + 0.35 * swirl);
+    vec3 emerald = vec3(0.063, 0.62, 0.45);
+    vec3 cyan = vec3(0.235, 0.82, 0.75);
 
-    // Soft radial pulse wave
-    float wave = smoothstep(0.14, 0.0, abs(r - fract(uTime * 0.22)));
-
-    vec3 emerald = vec3(0.063, 0.725, 0.506);
-    vec3 cyan = vec3(0.235, 0.867, 0.780);
-    vec3 gold = vec3(0.984, 0.749, 0.141);
-
-    vec3 col = emerald * core * 1.25;
-    col += cyan * (ring2 * 0.55 + ring3 * 0.7 + wave * 0.32);
-    col += emerald * (runeOuter * 0.85 + ring1 * 0.22);
-    col += gold * runeMid * 0.55;
-
-    float edgeFade = smoothstep(1.0, 0.68, r);
-    float alpha = clamp((core * 0.75 + ring1 * 0.55 + ring2 * 0.6 + ring3 * 0.65 + wave * 0.25) * edgeFade * uIntensity, 0.0, 0.9);
+    vec3 col = emerald * mist + cyan * (ringInner * 0.45 + subtleTick * 0.35);
+    float edgeFade = smoothstep(1.0, 0.55, r);
+    float alpha = clamp((mist * 0.55 + ringOuter * 0.22 + ringInner * 0.28) * edgeFade * uIntensity, 0.0, 0.45);
 
     gl_FragColor = vec4(col, alpha);
   }
 `;
 
-// Custom GLSL Shader: 3D Architectural Perspective Holo-Floor Grid with Arcane Pulse
+// Calm Architectural 3D Perspective Floor Grid (low opacity, no harsh pulsing wave)
 const FLOOR_VERTEX = /* glsl */ `
   varying vec3 vWorldPos;
   void main() {
@@ -92,35 +79,30 @@ const FLOOR_FRAGMENT = /* glsl */ `
   varying vec3 vWorldPos;
 
   void main() {
-    vec2 coord = vWorldPos.xz * 0.75;
-    coord.y -= uTime * 0.35;
+    vec2 coord = vWorldPos.xz * 0.55;
+    coord.y -= uTime * 0.10;
 
     vec2 grid = abs(fract(coord - 0.5) - 0.5) / fwidth(coord);
     float line = 1.0 - min(min(grid.x, grid.y), 1.0);
 
     float dist = length(vWorldPos.xz - vec2(1.4, -1.0));
-    float pulse = smoothstep(1.2, 0.0, abs(dist - mod(uTime * 2.4, 16.0)));
-    float fade = smoothstep(15.5, 1.8, dist);
+    float fade = smoothstep(14.0, 2.2, dist);
 
-    vec3 baseCol = vec3(0.063, 0.725, 0.506);
-    vec3 pulseCol = vec3(0.384, 0.980, 0.890);
+    vec3 baseCol = vec3(0.08, 0.65, 0.52);
+    float alpha = line * 0.11 * fade;
+    if (alpha < 0.006) discard;
 
-    vec3 col = mix(baseCol, pulseCol, pulse * 0.75);
-    float alpha = line * (0.28 + pulse * 0.55) * fade;
-    if (alpha < 0.01) discard;
-
-    gl_FragColor = vec4(col, alpha);
+    gl_FragColor = vec4(baseCol, alpha);
   }
 `;
 
 /**
  * DoomThreeChamber
- * Real-time WebGL Three.js r187 Spatial 3D Doctor Doom Citadel Chamber:
- * - RoomEnvironment IBL + ACESFilmicToneMapping + PBR brushed titanium & gold materials
- * - Custom GLSL Arcane Portal Shader + Perspective 3D Energy Floor Grid
- * - InstancedMesh (160 floating hex data shards + 16 obsidian monolith pillars)
- * - THREE.Timer + MathUtils.damp + ResizeObserver + IntersectionObserver + full GPU disposal
- * - Automatic graceful fallback to 2D canvas DoomSpatialStage if WebGL is unavailable
+ * Restrained, high-craft WebGL Three.js r187 Spatial 3D Doctor Doom Backdrop:
+ * - RoomEnvironment IBL + ACESFilmicToneMapping + satin brushed-titanium hairline rings
+ * - Subtle atmospheric emerald halo & calm architectural perspective grid
+ * - Minimal instanced dust specks (42 instances) + 6 distant obsidian horizon silhouettes
+ * - Full GPU disposal, IntersectionObserver auto-pause, prefers-reduced-motion support
  */
 export default function DoomThreeChamber({
   mouseRef,
@@ -164,10 +146,9 @@ export default function DoomThreeChamber({
       return undefined;
     }
 
-    // Color & Tone Mapping Discipline (ACES Filmic + sRGB)
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.18;
+    renderer.toneMappingExposure = 0.92;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.setClearColor(0x060b0c, 0);
     renderer.domElement.style.width = '100%';
@@ -176,32 +157,31 @@ export default function DoomThreeChamber({
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x060c0c, 0.045);
+    scene.fog = new THREE.FogExp2(0x060c0c, 0.055);
 
-    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 60);
-    camera.position.set(0, 0.55, 8.6);
+    const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 55);
+    camera.position.set(0, 0.45, 9.2);
 
-    // Studio Metallic IBL via RoomEnvironment + PMREMGenerator
+    // Subtle Studio IBL Reflections
     const pmrem = new THREE.PMREMGenerator(renderer);
     const roomEnv = new RoomEnvironment();
     const envRT = pmrem.fromScene(roomEnv, 0.04);
     scene.environment = envRT.texture;
     roomEnv.dispose();
 
-    // Constrained Architectural 3-Point Lighting (Key + Latverian Emerald Rim + Gold Accent)
-    const keyLight = new THREE.DirectionalLight(0xd1fae5, 2.2);
-    keyLight.position.set(5, 7, 6);
+    // Soft Architectural Lighting (no harsh neon blowouts)
+    const keyLight = new THREE.DirectionalLight(0xcffafe, 1.35);
+    keyLight.position.set(4, 6, 6);
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x10b981, 3.4);
-    rimLight.position.set(-6, 3, -5);
+    const rimLight = new THREE.DirectionalLight(0x10b981, 1.45);
+    rimLight.position.set(-5, 3, -5);
     scene.add(rimLight);
 
-    const goldLight = new THREE.PointLight(0xfbbf24, 3.2, 16, 1.5);
-    goldLight.position.set(3.2, 2.1, 2.8);
+    const goldLight = new THREE.PointLight(0xfbbf24, 1.0, 14, 1.8);
+    goldLight.position.set(3.0, 1.8, 2.5);
     scene.add(goldLight);
 
-    // Track disposable GPU resources cleanly
     const geometries = [];
     const materials = [];
     const trackGeo = (g) => {
@@ -213,71 +193,58 @@ export default function DoomThreeChamber({
       return m;
     };
 
-    // PBR Materials: Brushed Titanium Steel, Latverian Emerald Alloy, Ornate Gold, Obsidian
-    const titaniumMat = trackMat(
+    const satinTitaniumMat = trackMat(
       new THREE.MeshStandardMaterial({
-        color: 0xcbd5e1,
-        metalness: 0.92,
-        roughness: 0.22,
-      })
-    );
-    const darkSteelMat = trackMat(
-      new THREE.MeshStandardMaterial({
-        color: 0x334155,
+        color: 0x94a3b8,
         metalness: 0.88,
-        roughness: 0.3,
+        roughness: 0.34,
+        transparent: true,
+        opacity: 0.55,
       })
     );
-    const emeraldArmorMat = trackMat(
+    const emeraldRingMat = trackMat(
       new THREE.MeshStandardMaterial({
-        color: 0x0a5c3e,
-        emissive: 0x052e20,
-        emissiveIntensity: 0.45,
-        metalness: 0.78,
-        roughness: 0.26,
+        color: 0x0d6e4e,
+        emissive: 0x064e3b,
+        emissiveIntensity: 0.35,
+        metalness: 0.82,
+        roughness: 0.32,
+        transparent: true,
+        opacity: 0.65,
       })
     );
-    const goldMat = trackMat(
+    const goldAccentMat = trackMat(
       new THREE.MeshStandardMaterial({
-        color: 0xfbbf24,
-        emissive: 0x451a03,
-        emissiveIntensity: 0.25,
-        metalness: 0.95,
-        roughness: 0.18,
-      })
-    );
-    const cyanGlowMat = trackMat(
-      new THREE.MeshStandardMaterial({
-        color: 0x62fae3,
-        emissive: 0x3cddc7,
-        emissiveIntensity: 2.0,
-        metalness: 0.2,
-        roughness: 0.15,
+        color: 0xd97706,
+        metalness: 0.9,
+        roughness: 0.28,
+        transparent: true,
+        opacity: 0.55,
       })
     );
     const obsidianMat = trackMat(
       new THREE.MeshStandardMaterial({
-        color: 0x0b1514,
-        emissive: 0x041d17,
-        emissiveIntensity: 0.35,
-        metalness: 0.65,
-        roughness: 0.38,
+        color: 0x081111,
+        emissive: 0x02120e,
+        emissiveIntensity: 0.2,
+        metalness: 0.55,
+        roughness: 0.45,
       })
     );
 
-    // --- 1. CENTERPIECE: LATVERIAN ARCANE GYROSCOPE & 3D DOOM RELIC ---
+    // --- 1. SUBTLE ARCHITECTURAL ARMILLARY HALO BEHIND PORTRAIT ---
     const citadelPivot = new THREE.Group();
-    citadelPivot.position.set(2.35, 0.15, -0.8);
+    citadelPivot.position.set(2.45, 0.1, -1.6);
     scene.add(citadelPivot);
 
-    // Swirling GLSL Arcane Portal Disc
+    // Whisper-soft atmospheric emerald halo
     const portalMat = trackMat(
       new THREE.ShaderMaterial({
         vertexShader: ARCANE_VERTEX,
         fragmentShader: ARCANE_FRAGMENT,
         uniforms: {
           uTime: { value: 0 },
-          uIntensity: { value: 0.92 },
+          uIntensity: { value: 0.36 },
         },
         transparent: true,
         depthWrite: false,
@@ -285,68 +252,29 @@ export default function DoomThreeChamber({
         side: THREE.DoubleSide,
       })
     );
-    const portalMesh = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(5.6, 5.6)), portalMat);
-    portalMesh.position.z = -0.55;
+    const portalMesh = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(5.2, 5.2)), portalMat);
+    portalMesh.position.z = -0.8;
     citadelPivot.add(portalMesh);
 
-    // Outer Titanium Ring + 12 Gold Clasp Studs
+    // Two Ultra-Thin Precision Metallic Rings (calm slow orbital motion)
     const outerRingGroup = new THREE.Group();
-    const outerRing = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(2.35, 0.055, 16, 72)), titaniumMat);
+    const outerRing = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(2.45, 0.018, 12, 84)), satinTitaniumMat);
     outerRingGroup.add(outerRing);
-    const studGeo = trackGeo(new THREE.OctahedronGeometry(0.085, 0));
-    for (let i = 0; i < 12; i += 1) {
-      const a = (i / 12) * Math.PI * 2;
-      const stud = new THREE.Mesh(studGeo, i % 3 === 0 ? goldMat : cyanGlowMat);
-      stud.position.set(Math.cos(a) * 2.35, Math.sin(a) * 2.35, 0);
+    const studGeo = trackGeo(new THREE.OctahedronGeometry(0.045, 0));
+    for (let i = 0; i < 6; i += 1) {
+      const a = (i / 6) * Math.PI * 2;
+      const stud = new THREE.Mesh(studGeo, i % 2 === 0 ? goldAccentMat : emeraldRingMat);
+      stud.position.set(Math.cos(a) * 2.45, Math.sin(a) * 2.45, 0);
       outerRingGroup.add(stud);
     }
     citadelPivot.add(outerRingGroup);
 
-    // Middle Emerald Armored Ring
-    const midRingGroup = new THREE.Group();
-    const midRing = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(1.88, 0.07, 14, 64)), emeraldArmorMat);
-    const midTrim = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(1.88, 0.018, 10, 64)), cyanGlowMat);
-    midTrim.position.z = 0.06;
-    midRingGroup.add(midRing, midTrim);
-    citadelPivot.add(midRingGroup);
-
-    // Inner Gold Precision Armillary Ring
     const innerRingGroup = new THREE.Group();
-    const innerRing = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(1.42, 0.036, 12, 56)), goldMat);
+    const innerRing = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(1.92, 0.015, 12, 72)), emeraldRingMat);
     innerRingGroup.add(innerRing);
     citadelPivot.add(innerRingGroup);
 
-    // Sculpted 3D Metallic Doctor Doom Iron Core Relic (Hex Shield + Visor Slits + Faceted Crystal)
-    const relicGroup = new THREE.Group();
-    const coreCrystal = new THREE.Mesh(trackGeo(new THREE.OctahedronGeometry(0.54, 0)), titaniumMat);
-    coreCrystal.scale.set(0.82, 1.18, 0.72);
-    relicGroup.add(coreCrystal);
-
-    // Armored Hooded Frame Halo (Hexagonal Bezel)
-    const hoodBezel = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(0.86, 0.09, 8, 6)), emeraldArmorMat);
-    hoodBezel.rotation.z = Math.PI / 6;
-    relicGroup.add(hoodBezel);
-
-    // Twin Glowing Emerald/Cyan Optic Visor Bars
-    const eyeGeo = trackGeo(new THREE.BoxGeometry(0.24, 0.065, 0.08));
-    const leftEye = new THREE.Mesh(eyeGeo, cyanGlowMat);
-    leftEye.position.set(-0.18, 0.12, 0.38);
-    leftEye.rotation.z = -0.18;
-    const rightEye = new THREE.Mesh(eyeGeo, cyanGlowMat);
-    rightEye.position.set(0.18, 0.12, 0.38);
-    rightEye.rotation.z = 0.18;
-    relicGroup.add(leftEye, rightEye);
-
-    // Iconic Metallic Vertical Mouth Grille Bars
-    const grilleGeo = trackGeo(new THREE.BoxGeometry(0.035, 0.22, 0.06));
-    for (let g = -2; g <= 2; g += 1) {
-      const slat = new THREE.Mesh(grilleGeo, darkSteelMat);
-      slat.position.set(g * 0.068, -0.16, 0.36);
-      relicGroup.add(slat);
-    }
-    citadelPivot.add(relicGroup);
-
-    // --- 2. 3D PERSPECTIVE HOLO-FLOOR GRID ---
+    // --- 2. CALM 3D PERSPECTIVE HORIZON FLOOR ---
     const floorMat = trackMat(
       new THREE.ShaderMaterial({
         vertexShader: FLOOR_VERTEX,
@@ -356,14 +284,14 @@ export default function DoomThreeChamber({
         depthWrite: false,
       })
     );
-    const floorMesh = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(36, 36)), floorMat);
+    const floorMesh = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(34, 34)), floorMat);
     floorMesh.rotation.x = -Math.PI / 2;
-    floorMesh.position.y = -2.45;
+    floorMesh.position.y = -2.55;
     scene.add(floorMesh);
 
-    // --- 3. INSTANCED ARCHITECTURAL OBSIDIAN MONOLITH PILLARS (1 Draw Call) ---
-    const pillarCount = 16;
-    const pillarGeo = trackGeo(new THREE.CylinderGeometry(0.32, 0.38, 1, 6));
+    // --- 3. 6 DISTANT ARCHITECTURAL OBSIDIAN SILHOUETTES (Deep Horizon Framing) ---
+    const pillarCount = 6;
+    const pillarGeo = trackGeo(new THREE.CylinderGeometry(0.3, 0.36, 1, 6));
     const pillarMesh = new THREE.InstancedMesh(pillarGeo, obsidianMat, pillarCount);
     const dummy = new THREE.Object3D();
     const rand = (seed) => {
@@ -373,10 +301,10 @@ export default function DoomThreeChamber({
 
     for (let i = 0; i < pillarCount; i += 1) {
       const side = i % 2 === 0 ? -1 : 1;
-      const x = side * (4.4 + rand(i + 11) * 5.2);
-      const z = -2.2 - rand(i + 29) * 9.5;
-      const h = 1.6 + rand(i + 47) * 4.2;
-      dummy.position.set(x, -2.45 + h * 0.5, z);
+      const x = side * (5.8 + rand(i + 11) * 3.8);
+      const z = -6.5 - rand(i + 29) * 5.0;
+      const h = 2.0 + rand(i + 47) * 3.2;
+      dummy.position.set(x, -2.55 + h * 0.5, z);
       dummy.rotation.set(0, rand(i + 61) * Math.PI, 0);
       dummy.scale.set(1, h, 1);
       dummy.updateMatrix();
@@ -385,52 +313,52 @@ export default function DoomThreeChamber({
     pillarMesh.instanceMatrix.needsUpdate = true;
     scene.add(pillarMesh);
 
-    // --- 4. INSTANCED FLOATING HEX DATA SHARDS & EMERALD EMBERS (1 Draw Call) ---
-    const shardCount = 150;
-    const shardGeo = trackGeo(new THREE.CylinderGeometry(0.085, 0.085, 0.028, 6));
+    // --- 4. 42 SUBTLE FLOATING ATMOSPHERIC HEX SPECKS (1 Draw Call) ---
+    const shardCount = 42;
+    const shardGeo = trackGeo(new THREE.CylinderGeometry(0.055, 0.055, 0.018, 6));
     const shardMat = trackMat(
       new THREE.MeshStandardMaterial({
         color: 0xffffff,
         emissive: 0x10b981,
-        emissiveIntensity: 0.7,
-        metalness: 0.85,
-        roughness: 0.2,
+        emissiveIntensity: 0.25,
+        metalness: 0.8,
+        roughness: 0.3,
+        transparent: true,
+        opacity: 0.55,
       })
     );
     const shardMesh = new THREE.InstancedMesh(shardGeo, shardMat, shardCount);
     const shardMeta = [];
     const colorEmerald = new THREE.Color(0x10b981);
     const colorCyan = new THREE.Color(0x3cddc7);
-    const colorGold = new THREE.Color(0xfbbf24);
+    const colorGold = new THREE.Color(0xd97706);
 
     for (let i = 0; i < shardCount; i += 1) {
       const data = {
-        x: (rand(i + 101) - 0.5) * 16,
-        y: (rand(i + 201) - 0.5) * 7.5,
-        z: -6.5 + rand(i + 301) * 10.5,
-        speedY: 0.14 + rand(i + 401) * 0.28,
-        rotSpeed: (rand(i + 501) - 0.5) * 1.4,
-        scale: 0.45 + rand(i + 601) * 1.15,
+        x: (rand(i + 101) - 0.5) * 14,
+        y: (rand(i + 201) - 0.5) * 6.5,
+        z: -6.0 + rand(i + 301) * 8.5,
+        speedY: 0.05 + rand(i + 401) * 0.1,
+        rotSpeed: (rand(i + 501) - 0.5) * 0.45,
+        scale: 0.35 + rand(i + 601) * 0.55,
         phase: rand(i + 701) * Math.PI * 2,
       };
       shardMeta.push(data);
-      shardMesh.setColorAt(i, i % 9 === 0 ? colorGold : i % 2 === 0 ? colorCyan : colorEmerald);
+      shardMesh.setColorAt(i, i % 8 === 0 ? colorGold : i % 2 === 0 ? colorCyan : colorEmerald);
     }
     if (shardMesh.instanceColor) shardMesh.instanceColor.needsUpdate = true;
     scene.add(shardMesh);
 
-    // Responsive Framing (Desktop vs Portrait Mobile — Zero Clipping!)
     let isDesktop = true;
     const handleResize = () => {
       const rect = container.getBoundingClientRect();
       if (rect.width === 0 || rect.height === 0) return;
       isDesktop = rect.width >= 1024;
       camera.aspect = rect.width / rect.height;
-      // Widen vertical FOV slightly on tall mobile screens so 3D armillary stays framed
-      camera.fov = isDesktop ? 42 : 52;
+      camera.fov = isDesktop ? 40 : 50;
       camera.updateProjectionMatrix();
       renderer.setSize(rect.width, rect.height, false);
-      citadelPivot.position.set(isDesktop ? 2.35 : 0, isDesktop ? 0.1 : -0.55, isDesktop ? -0.8 : -1.8);
+      citadelPivot.position.set(isDesktop ? 2.45 : 0, isDesktop ? 0.1 : -0.5, isDesktop ? -1.6 : -2.4);
       const s = isDesktop ? 1.0 : 0.78;
       citadelPivot.scale.set(s, s, s);
     };
@@ -439,7 +367,6 @@ export default function DoomThreeChamber({
     resizeObserver.observe(container);
     handleResize();
 
-    // Motion & Visibility Controls (r187 THREE.Timer + IntersectionObserver + prefers-reduced-motion)
     const timer = new THREE.Timer();
     timer.connect(document);
 
@@ -450,8 +377,7 @@ export default function DoomThreeChamber({
     };
     motionMedia.addEventListener('change', onMotionChange);
 
-    // Pre-allocated scratch vectors (zero per-frame allocations)
-    const currentLook = new THREE.Vector3(1.35, 0.05, 0);
+    const currentLook = new THREE.Vector3(1.4, 0, 0);
     const targetPos = new THREE.Vector3();
     const targetLook = new THREE.Vector3();
     const smoothMouse = { x: 0, y: 0 };
@@ -464,75 +390,62 @@ export default function DoomThreeChamber({
         elapsed += dt;
       }
 
-      // Smooth pointer & scroll input
       const m = mouseRef?.current || { x: 0, y: 0 };
       const scrollRatio = scrollRef?.current || 0;
-      smoothMouse.x = THREE.MathUtils.damp(smoothMouse.x, reduceMotion ? 0 : m.x, 4.5, dt);
-      smoothMouse.y = THREE.MathUtils.damp(smoothMouse.y, reduceMotion ? 0 : m.y, 4.5, dt);
+      smoothMouse.x = THREE.MathUtils.damp(smoothMouse.x, reduceMotion ? 0 : m.x, 3.5, dt);
+      smoothMouse.y = THREE.MathUtils.damp(smoothMouse.y, reduceMotion ? 0 : m.y, 3.5, dt);
 
-      // Camera Preset + Parallax + Scroll-Driven Spatial Glide
       const activePreset = CAMERA_PRESETS[presetRef.current] || CAMERA_PRESETS.sovereign;
       const basePos = isDesktop ? activePreset.posDesktop : activePreset.posMobile;
       const baseLook = isDesktop ? activePreset.lookDesktop : activePreset.lookMobile;
 
       targetPos.set(
-        basePos[0] + smoothMouse.x * 0.75,
-        basePos[1] - smoothMouse.y * 0.45 - scrollRatio * 1.15,
-        basePos[2] - scrollRatio * 1.4
+        basePos[0] + smoothMouse.x * 0.35,
+        basePos[1] - smoothMouse.y * 0.2 - scrollRatio * 0.75,
+        basePos[2] - scrollRatio * 0.85
       );
       targetLook.set(
-        baseLook[0] + smoothMouse.x * 0.25,
-        baseLook[1] - smoothMouse.y * 0.18 - scrollRatio * 0.65,
+        baseLook[0] + smoothMouse.x * 0.12,
+        baseLook[1] - smoothMouse.y * 0.08 - scrollRatio * 0.4,
         baseLook[2]
       );
 
-      camera.position.x = THREE.MathUtils.damp(camera.position.x, targetPos.x, 4.2, dt);
-      camera.position.y = THREE.MathUtils.damp(camera.position.y, targetPos.y, 4.2, dt);
-      camera.position.z = THREE.MathUtils.damp(camera.position.z, targetPos.z, 4.2, dt);
+      camera.position.x = THREE.MathUtils.damp(camera.position.x, targetPos.x, 3.5, dt);
+      camera.position.y = THREE.MathUtils.damp(camera.position.y, targetPos.y, 3.5, dt);
+      camera.position.z = THREE.MathUtils.damp(camera.position.z, targetPos.z, 3.5, dt);
 
-      currentLook.x = THREE.MathUtils.damp(currentLook.x, targetLook.x, 4.8, dt);
-      currentLook.y = THREE.MathUtils.damp(currentLook.y, targetLook.y, 4.8, dt);
-      currentLook.z = THREE.MathUtils.damp(currentLook.z, targetLook.z, 4.8, dt);
+      currentLook.x = THREE.MathUtils.damp(currentLook.x, targetLook.x, 4.0, dt);
+      currentLook.y = THREE.MathUtils.damp(currentLook.y, targetLook.y, 4.0, dt);
+      currentLook.z = THREE.MathUtils.damp(currentLook.z, targetLook.z, 4.0, dt);
       camera.lookAt(currentLook);
 
-      // Update GLSL Shaders
       portalMat.uniforms.uTime.value = elapsed;
       floorMat.uniforms.uTime.value = elapsed;
 
-      // Rotate Metallic Gyroscope Rings & Sculpted Doom Relic
-      outerRingGroup.rotation.x = 0.55 + elapsed * 0.22 + smoothMouse.y * 0.25;
-      outerRingGroup.rotation.y = elapsed * 0.3 + smoothMouse.x * 0.35;
+      // Calm, slow sculptural drift
+      outerRingGroup.rotation.x = 0.55 + elapsed * 0.06 + smoothMouse.y * 0.12;
+      outerRingGroup.rotation.y = elapsed * 0.09 + smoothMouse.x * 0.16;
 
-      midRingGroup.rotation.x = -0.75 - elapsed * 0.34;
-      midRingGroup.rotation.y = 0.4 + elapsed * 0.24;
+      innerRingGroup.rotation.x = -0.68 - elapsed * 0.09;
+      innerRingGroup.rotation.y = 0.35 + elapsed * 0.07;
 
-      innerRingGroup.rotation.y = -elapsed * 0.52;
-      innerRingGroup.rotation.z = elapsed * 0.38;
+      goldLight.position.x = citadelPivot.position.x + Math.cos(elapsed * 0.3) * 2.2;
+      goldLight.position.y = 1.5 + Math.sin(elapsed * 0.35) * 0.5;
 
-      relicGroup.rotation.y = Math.sin(elapsed * 0.7) * 0.45 + smoothMouse.x * 0.45;
-      relicGroup.rotation.x = Math.cos(elapsed * 0.55) * 0.14 + smoothMouse.y * 0.25;
-      relicGroup.position.y = Math.sin(elapsed * 1.4) * 0.12;
-
-      // Orbit Gold Light for Live Metallic Specular Glints
-      goldLight.position.x = citadelPivot.position.x + Math.cos(elapsed * 0.85) * 2.6;
-      goldLight.position.y = 1.6 + Math.sin(elapsed * 1.1) * 0.85;
-      goldLight.position.z = 2.4 + Math.sin(elapsed * 0.85) * 1.2;
-
-      // Update Instanced Floating Hex Shards
       for (let i = 0; i < shardCount; i += 1) {
         const s = shardMeta[i];
         if (!reduceMotion) {
           s.y += s.speedY * dt;
-          if (s.y > 4.2) s.y = -3.2;
+          if (s.y > 3.6) s.y = -3.0;
         }
         dummy.position.set(
-          s.x + Math.sin(elapsed * 0.5 + s.phase) * 0.15,
+          s.x + Math.sin(elapsed * 0.25 + s.phase) * 0.1,
           s.y,
           s.z
         );
         dummy.rotation.set(
           elapsed * s.rotSpeed + s.phase,
-          elapsed * s.rotSpeed * 0.7,
+          elapsed * s.rotSpeed * 0.6,
           s.phase
         );
         dummy.scale.setScalar(s.scale);
@@ -551,7 +464,6 @@ export default function DoomThreeChamber({
     });
     io.observe(container);
 
-    // Pre-compile shaders to avoid first-frame stutter
     let disposed = false;
     renderer
       .compileAsync(scene, camera)
@@ -593,12 +505,10 @@ export default function DoomThreeChamber({
     <div
       ref={containerRef}
       aria-hidden="true"
-      className="absolute inset-0 z-0 overflow-hidden pointer-events-none select-none"
+      className="absolute inset-0 z-0 overflow-hidden pointer-events-none select-none opacity-75"
     >
-      {/* Subtle Deep Emerald Chamber Vignettes framing the WebGL Canvas */}
-      <div className="absolute -top-24 right-[-10%] w-[560px] h-[480px] rounded-full bg-emerald-500/12 blur-[130px]" />
-      <div className="absolute bottom-[-12%] left-[-8%] w-[460px] h-[400px] rounded-full bg-tertiary/8 blur-[120px]" />
-      <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-background via-background/65 to-transparent z-10" />
+      <div className="absolute -top-24 right-[-10%] w-[520px] h-[440px] rounded-full bg-emerald-500/8 blur-[140px]" />
+      <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-background via-background/75 to-transparent z-10" />
     </div>
   );
 }
