@@ -1,21 +1,43 @@
-import { useRef } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { motion, useMotionValue, useSpring, useTransform, useMotionTemplate } from 'framer-motion';
-import { ArrowRight, Briefcase, MapPin, Maximize2, ShieldCheck, Layers, Cpu } from 'lucide-react';
+import {
+  ArrowRight,
+  Briefcase,
+  MapPin,
+  Maximize2,
+  ShieldCheck,
+  Layers,
+  Cpu,
+  RotateCcw,
+  Camera,
+} from 'lucide-react';
 import { DoomSpatialStage } from './DoomSpatialStage';
 import { HeroAnalystMascot, NavCartoonAvatar, PhysicsAtomBadge } from './CartoonAnalystScenes';
 
+const DoomThreeChamber = lazy(() => import('./DoomThreeChamber'));
+
+const CAMERA_MODES = [
+  { id: 'sovereign', label: 'Sovereign', keyHint: '1' },
+  { id: 'arcane', label: 'Arcane Core', keyHint: '2' },
+  { id: 'tactical', label: 'Tactical', keyHint: '3' },
+];
+
 /**
  * SpatialDoomHero
- * Spatial 3D Doctor Doom themed Landing Page (#home):
- * - Zero React re-renders on pointer move (pure MotionValues + ref-driven 60fps 3D canvas)
- * - True multi-plane CSS 3D depth (Z = -40px, 0px, +34px, +56px) on the portrait monolith
- * - Dynamic specular light sheen tracking pointer over the metallic glass frame
- * - Latverian Emerald, Brushed Titanium, and Gold accents seamlessly fused with Kinetic Noir
- * - Mobile-safe responsive credentials grid (zero clipping on Android & iPhone)
+ * Spatial Web Design (Three.js r187 WebGL + Semantic HTML Layering) Doctor Doom Hero:
+ * - Lazy-loaded WebGL Three.js Chamber with PBR Titanium/Gold Armillary, GLSL Arcane Portal,
+ *   InstancedMesh 3D hex shards, and scroll-driven spatial camera motion
+ * - Interactive Spatial Camera Presets (Sovereign / Arcane Core / Tactical / Reset + 1/2/3/R hotkeys)
+ * - Zero React re-renders on pointer move or scroll (pure MotionValues + refs)
+ * - Multi-plane CSS 3D portrait monolith with live specular glare & mobile-safe layout
  */
 export function SpatialDoomHero({ profile, projectCount = 12, onOpenPortrait }) {
   const sectionRef = useRef(null);
   const mouseRef = useRef({ x: 0, y: 0 });
+  const scrollRef = useRef(0);
+  const [cameraPreset, setCameraPreset] = useState('sovereign');
+  const [webglReady, setWebglReady] = useState(false);
+  const handleWebglReady = useCallback(() => setWebglReady(true), []);
 
   // Normalized pointer coordinates (-1 .. 1) driving 3D tilt & specular glare
   const normX = useMotionValue(0);
@@ -24,18 +46,47 @@ export function SpatialDoomHero({ profile, projectCount = 12, onOpenPortrait }) 
   const springX = useSpring(normX, { stiffness: 150, damping: 22, mass: 0.6 });
   const springY = useSpring(normY, { stiffness: 150, damping: 22, mass: 0.6 });
 
-  // 3D rotation angles for the Portrait Monolith
-  const rotateY = useTransform(springX, [-1, 1], [-12, 12]);
-  const rotateX = useTransform(springY, [-1, 1], [10, -10]);
+  const rotateY = useTransform(springX, [-1, 1], [-11, 11]);
+  const rotateX = useTransform(springY, [-1, 1], [9, -9]);
 
-  // Subtle counter-parallax for headline glass chips
-  const textShiftX = useTransform(springX, [-1, 1], [-8, 8]);
-  const textShiftY = useTransform(springY, [-1, 1], [-5, 5]);
+  const textShiftX = useTransform(springX, [-1, 1], [-6, 6]);
+  const textShiftY = useTransform(springY, [-1, 1], [-4, 4]);
 
-  // Dynamic 3D Specular Sheen coordinates (%)
   const glareX = useTransform(springX, [-1, 1], [15, 85]);
   const glareY = useTransform(springY, [-1, 1], [15, 85]);
   const glareBg = useMotionTemplate`radial-gradient(circle at ${glareX}% ${glareY}%, rgba(98, 250, 227, 0.24) 0%, rgba(16, 185, 129, 0.08) 32%, transparent 68%)`;
+
+  // Scroll-driven spatial camera depth ratio (0 .. 1 within Hero viewport)
+  useEffect(() => {
+    const onScroll = () => {
+      const el = sectionRef.current;
+      if (!el) return;
+      const h = Math.max(1, el.offsetHeight);
+      scrollRef.current = Math.max(0, Math.min(1, window.scrollY / h));
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Keyboard accessibility for spatial camera presets (1 / 2 / 3 / R)
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      const tag = e.target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === '1') setCameraPreset('sovereign');
+      else if (e.key === '2') setCameraPreset('arcane');
+      else if (e.key === '3') setCameraPreset('tactical');
+      else if (e.key === 'r' || e.key === 'R') {
+        setCameraPreset('sovereign');
+        mouseRef.current = { x: 0, y: 0 };
+        normX.set(0);
+        normY.set(0);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [normX, normY]);
 
   const handlePointerMove = (e) => {
     const el = sectionRef.current;
@@ -56,16 +107,30 @@ export function SpatialDoomHero({ profile, projectCount = 12, onOpenPortrait }) 
     normY.set(0);
   };
 
+  const handleResetView = () => {
+    setCameraPreset('sovereign');
+    mouseRef.current = { x: 0, y: 0 };
+    normX.set(0);
+    normY.set(0);
+  };
+
   return (
     <section
       id="home"
       ref={sectionRef}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className="min-h-[calc(100vh-92px)] flex items-center relative px-4 sm:px-6 md:px-8 pt-6 sm:pt-10 pb-16 sm:pb-20 overflow-x-clip spatial-scene"
+      className="min-h-[calc(100vh-92px)] flex flex-col justify-center relative px-4 sm:px-6 md:px-8 pt-6 sm:pt-10 pb-14 sm:pb-16 overflow-x-clip spatial-scene"
     >
-      {/* 60fps 3D Latverian Arcane Armillary & Perspective Floor Chamber */}
-      <DoomSpatialStage mouseRef={mouseRef} />
+      {/* Real WebGL Three.js Spatial 3D Doctor Doom Chamber (Lazy-Loaded with Canvas Fallback) */}
+      <Suspense fallback={<DoomSpatialStage mouseRef={mouseRef} />}>
+        <DoomThreeChamber
+          mouseRef={mouseRef}
+          scrollRef={scrollRef}
+          preset={cameraPreset}
+          onReady={handleWebglReady}
+        />
+      </Suspense>
 
       {/* Spatial Architectural Corner Reticles */}
       <span className="absolute top-6 left-6 font-mono text-emerald-400/35 text-xs pointer-events-none select-none hidden md:block">┌</span>
@@ -74,7 +139,7 @@ export function SpatialDoomHero({ profile, projectCount = 12, onOpenPortrait }) 
       <span className="absolute bottom-6 right-6 font-mono text-emerald-400/35 text-xs pointer-events-none select-none hidden md:block">┘</span>
 
       <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 relative z-10 items-center">
-        {/* LEFT COLUMN: Spatial 3D Editorial Typography & Latverian Glass Metrics */}
+        {/* LEFT COLUMN: Semantic HTML Hero Typography & Spatial Glass Metrics */}
         <motion.div
           initial={{ opacity: 0, y: 32 }}
           animate={{ opacity: 1, y: 0 }}
@@ -181,12 +246,11 @@ export function SpatialDoomHero({ profile, projectCount = 12, onOpenPortrait }) 
           transition={{ duration: 0.85, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
           className="col-span-1 lg:col-span-5 relative mt-4 lg:mt-0 z-10 w-full max-w-[300px] sm:max-w-[350px] lg:max-w-[375px] mx-auto lg:ml-auto group pt-3 sm:pt-5 pb-2 sm:pb-6 spatial-scene"
         >
-          {/* 3D Tilting Assembly */}
           <motion.div
             style={{ rotateX, rotateY }}
             className="relative w-full spatial-preserve"
           >
-            {/* Z = -40px Deep Arcane Emerald Halo Backdrop */}
+            {/* Z = -42px Deep Arcane Emerald Halo Backdrop */}
             <div
               style={{ transform: 'translateZ(-42px)' }}
               className="absolute -inset-4 rounded-[36px] bg-gradient-to-tr from-emerald-500/40 via-tertiary/25 to-amber-400/20 blur-2xl opacity-55 group-hover:opacity-90 transition-opacity duration-700 pointer-events-none"
@@ -238,7 +302,7 @@ export function SpatialDoomHero({ profile, projectCount = 12, onOpenPortrait }) 
                 <div className="absolute top-3 left-3 right-3 z-30 flex items-center justify-between pointer-events-none">
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md border border-emerald-400/30 font-mono text-[10px] text-emerald-300 font-semibold tracking-wider">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                    SPATIAL // 3D.RN
+                    {webglReady ? 'WEBGL // 3D.RN' : 'SPATIAL // 3D.RN'}
                   </span>
                   <span className="w-8 h-8 rounded-full bg-black/60 backdrop-blur-md border border-white/15 flex items-center justify-center text-white/80 group-hover:text-emerald-300 group-hover:border-emerald-400/50 group-hover:scale-110 transition-all">
                     <Maximize2 className="w-3.5 h-3.5" />
@@ -283,7 +347,7 @@ export function SpatialDoomHero({ profile, projectCount = 12, onOpenPortrait }) 
             </div>
           </motion.div>
 
-          {/* Mobile-Safe Credentials Row (Never clipped or overlapping portrait on iPhone/Android) */}
+          {/* Mobile-Safe Credentials Row */}
           <div className="mt-4 grid grid-cols-2 gap-2.5 sm:hidden">
             <div className="spatial-glass-slab px-3 py-2.5 rounded-2xl border border-emerald-400/30 flex items-center gap-2.5">
               <PhysicsAtomBadge className="w-9 h-9" />
@@ -308,6 +372,49 @@ export function SpatialDoomHero({ profile, projectCount = 12, onOpenPortrait }) 
             </div>
           </div>
         </motion.div>
+      </div>
+
+      {/* Spatial 3D Camera Preset Control Bar (Semantic HTML over WebGL + Keyboard 1/2/3/R) */}
+      <div className="max-w-7xl mx-auto w-full mt-8 sm:mt-10 relative z-20 flex justify-center lg:justify-end">
+        <div
+          role="group"
+          aria-label="3D Spatial Chamber Camera Views"
+          className="inline-flex flex-wrap items-center justify-center gap-1.5 p-1.5 rounded-full spatial-glass-slab border border-emerald-400/25"
+        >
+          <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 font-mono text-[10px] uppercase tracking-widest text-emerald-300/85">
+            <Camera className="w-3 h-3 text-emerald-400" />
+            3D View
+          </span>
+          {CAMERA_MODES.map((mode) => {
+            const active = cameraPreset === mode.id;
+            return (
+              <button
+                key={mode.id}
+                type="button"
+                onClick={() => setCameraPreset(mode.id)}
+                className={`px-3 py-1 rounded-full font-mono text-[10px] sm:text-[11px] uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 ${
+                  active
+                    ? 'bg-emerald-400/20 text-emerald-200 border border-emerald-400/50 shadow-[0_0_14px_rgba(16,185,129,0.28)] font-bold'
+                    : 'text-zinc-400 hover:text-white border border-transparent'
+                }`}
+              >
+                <span>{mode.label}</span>
+                <kbd className="hidden md:inline-block text-[9px] px-1 rounded bg-white/5 text-zinc-400">
+                  {mode.keyHint}
+                </kbd>
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            onClick={handleResetView}
+            title="Reset 3D View (R)"
+            aria-label="Reset 3D Camera View"
+            className="w-7 h-7 rounded-full bg-white/[0.04] hover:bg-emerald-400/15 border border-white/10 hover:border-emerald-400/40 flex items-center justify-center text-zinc-400 hover:text-emerald-300 transition-colors cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+          </button>
+        </div>
       </div>
     </section>
   );
