@@ -420,14 +420,13 @@ export default function DoomThreeChamber({
     if (shardMesh.instanceColor) shardMesh.instanceColor.needsUpdate = true;
     scene.add(shardMesh);
 
-    // Responsive Framing (Desktop vs Portrait Mobile — Zero Clipping!)
+    // Responsive Framing (Matches md: 768px 2-column Hero layout -> Portrait Mobile)
     let isDesktop = true;
     const handleResize = () => {
       const rect = container.getBoundingClientRect();
       if (rect.width === 0 || rect.height === 0) return;
-      isDesktop = rect.width >= 1024;
+      isDesktop = rect.width >= 768;
       camera.aspect = rect.width / rect.height;
-      // Widen vertical FOV slightly on tall mobile screens so 3D armillary stays framed
       camera.fov = isDesktop ? 42 : 52;
       camera.updateProjectionMatrix();
       renderer.setSize(rect.width, rect.height, false);
